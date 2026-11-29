@@ -177,19 +177,25 @@ def nominal_panel(panel: Panel, covariates: dict[str, np.ndarray], offsets: dict
             "feasible_candidates": np.flatnonzero(feasible).tolist()}
 
 
-def empirical_profiles(panel: Panel, training: dict[str, np.ndarray]) -> np.ndarray:
-    """Sample balanced donor outings, sequences and then windows at native clocks."""
+def empirical_profiles(panel: Panel, training: dict[str, np.ndarray], *,
+                       exact_replay: np.ndarray | None = None) -> np.ndarray:
+    """Sample intact windows and optionally record their exact query identities."""
+    if exact_replay is not None:
+        require(exact_replay.shape == (len(panel.contexts), DRAWS) and exact_replay.dtype == bool,
+                "budget_exact_replay_mask_shape")
     rng = np.random.default_rng(SEED)
     parts = []
-    for target, by_outing in zip(panel.contexts, panel.donors):
+    for context_index, (target, by_outing) in enumerate(zip(panel.contexts, panel.donors)):
         eligible = [oid for oid in sorted(training) if oid in by_outing]
         require(bool(eligible), "budget_panel_outside_common_support")
         draws = []
-        for _ in range(DRAWS):
+        for draw_index in range(DRAWS):
             outing = eligible[rng.integers(len(eligible))]
             sequences = by_outing[outing]
             spans = sequences[rng.integers(len(sequences))]
             start = spans[rng.integers(len(spans))]
+            if exact_replay is not None:
+                exact_replay[context_index, draw_index] = outing == target.outing and start == target.start
             draws.append(training[outing][start:start + target.length])
         parts.append(np.stack(draws))
     return np.concatenate(parts, axis=1)
