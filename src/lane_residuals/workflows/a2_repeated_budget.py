@@ -59,6 +59,17 @@ def preflight(*, preflight: Path, preflight_sha256: str, rate_receipt: Path,
         raise FileExistsError(output)
     equal_json(previous["source"]["consumer_runtime_versions"], source["consumer_runtime_versions"],
                "repeated_budget_pr62_runtime_versions")
+    report, _, watched = _replay_support(inputs, original_plan, previous, source,
+                                         preflight_sha256, rate_receipt_sha256)
+    prior._recheck(args, source, {**watched, **watched_receipts})
+    # Exclusive even for a scientific stop, after source and receipt parity succeeds.
+    output.mkdir(mode=0o700, exist_ok=False)
+    write(output / RECEIPT, report)
+    return report
+
+
+def _replay_support(inputs, original_plan, previous, source, preflight_sha256, rate_receipt_sha256):
+    """Reconstruct the support receipt and donor strata from the pinned inputs."""
     design, panel, covariates, watched = prior._preflight_plan(inputs)
     equal_json(design, original_plan["design"], "repeated_budget_pr60_panel_parity")
     equal_json(prior._roles(inputs), original_plan["roles"], "repeated_budget_pr60_role_parity")
@@ -86,7 +97,6 @@ def preflight(*, preflight: Path, preflight_sha256: str, rate_receipt: Path,
         [{"sequence": context.record(), "donor_starts": donors}
          for context, donors in zip(common.contexts, common.donors)]
     )
-    prior._recheck(args, source, {**watched, **watched_receipts})
     report = {
         "revision": support.REVISION, "protocol": support.PROTOCOL, "source": source,
         "status": STOPPED if findings["reasons"] else READY,
@@ -99,7 +109,4 @@ def preflight(*, preflight: Path, preflight_sha256: str, rate_receipt: Path,
         "residual_arrays_decoded": False, "model_fit_attempted": False, "inner_audit_numeric_opened": False,
         "outer_held_numeric_opened": False, "calibration_budget_selection_authorized": False,
     }
-    # Exclusive even for a scientific stop, after source and receipt parity succeeds.
-    output.mkdir(mode=0o700, exist_ok=False)
-    write(output / RECEIPT, report)
-    return report
+    return report, common, watched
