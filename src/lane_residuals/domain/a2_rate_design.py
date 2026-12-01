@@ -79,10 +79,10 @@ def describe_tradeoffs(feasible: list[int], macro: np.ndarray) -> list[dict]:
     return rows
 
 
-def _loss_summary(losses: np.ndarray, feasible: list[int]) -> dict:
+def _loss_summary(losses: np.ndarray, feasible: list[int], *, default: int = DEFAULT) -> dict:
     minimum = min(float(losses[i]) for i in feasible)
     tolerance = a2.PROTOCOL["numerical_tie_tolerance"]
-    priority = [DEFAULT, *[i for i in feasible if i != DEFAULT]]
+    priority = [default, *[i for i in feasible if i != default]]
     best = next(i for i in priority if i in feasible and losses[i] <= minimum + tolerance)
     band = minimum * (1 + PROTOCOL["relative_margin"]) + tolerance
     gaps = sorted(float(losses[i]) - minimum for i in feasible)
@@ -92,7 +92,7 @@ def _loss_summary(losses: np.ndarray, feasible: list[int]) -> dict:
 
 
 def _synthetic_losses(contexts: list[tuple], weights: np.ndarray, feasible: list[int], macro: np.ndarray,
-                      configs: tuple[ReferencePlannerConfig, ...]) -> list[dict]:
+                      configs: tuple[ReferencePlannerConfig, ...], *, default: int = DEFAULT) -> list[dict]:
     results = []
     for rho in PROTOCOL["synthetic_rhos"]:
         slopes = np.zeros(len(macro))
@@ -103,7 +103,7 @@ def _synthetic_losses(contexts: list[tuple], weights: np.ndarray, feasible: list
                 slopes[i] += weight * float(np.sum(matrix * covariance))
         for sigma in PROTOCOL["synthetic_sigmas_m"]:
             losses = macro[:, -1] + sigma ** 2 * slopes
-            results.append({"rho": rho, "sigma_m": sigma, **_loss_summary(losses, feasible)})
+            results.append({"rho": rho, "sigma_m": sigma, **_loss_summary(losses, feasible, default=default)})
     return results
 
 
