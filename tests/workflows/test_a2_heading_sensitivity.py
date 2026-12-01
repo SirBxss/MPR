@@ -111,3 +111,20 @@ class HeadingSensitivityTests(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     workflow.preflight(**args)
                 self.assertEqual(opened.call_count, 5)
+                self.assertEqual(report["status"], workflow.STOPPED)
+                parent = {**report, "source": {**source, "consumer_git_tree": workflow.PR66_INITIAL_TREE,
+                                              "consumer_runtime_source_sha256": workflow.PR66_INITIAL_RUNTIME}}
+                # The extension writes beside the original output, not inside it.
+                parent_path = args["output"] / "initial.private.json"
+                write(parent_path, parent)
+                extended = workflow.preflight(**{**args, "output": root / "upper", "previous_receipt": parent_path,
+                                                 "previous_sha256": original.sha(parent_path)})
+                self.assertEqual(extended["revision"], screen.UPPER_REVISION)
+                self.assertEqual(extended["initial_heading_sha256"], original.sha(parent_path))
+                self.assertEqual(extended["screen"]["candidates"][:-1], report["screen"]["candidates"])
+                self.assertEqual(extended["screen"]["candidates"][-1]["heading_weight"], 3200.)
+                boundary = extended["screen"]["nominal_only_boundary"]
+                self.assertEqual(boundary["heading_weight"], 6400.)
+                self.assertIn("passive_probe_recovery_failed", boundary["nominal_gate_failures"])
+                self.assertNotIn(boundary["candidate"], extended["screen"]["feasible_candidates"])
+                self.assertTrue(all(call.kwargs == {"labels": False} for call in opened.call_args_list))

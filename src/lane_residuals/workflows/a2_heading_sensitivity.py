@@ -15,6 +15,8 @@ READY = "a2_heading_sensitivity_ready_for_development_review"
 STOPPED = "a2_heading_sensitivity_stopped"
 PR65_TREE = "1735164c47d088e1ddd16e35ab5f03d25516a242"
 PR65_RUNTIME = "c920476a329fb4dd8e92d2ff1051d2eca3ae21a5c19c69f25daee391c3e91a2e"
+PR66_INITIAL_TREE = "fc5fda0798e0b560344aa294d82bb4fc7f7a7e96"
+PR66_INITIAL_RUNTIME = "b750f0dd2d6a30767879321ec086f172f42516f74d644aa9c8b89bb846090c33"
 
 
 def _frontier(choices: dict, sealed: dict, exposure_sha256: str, source: dict) -> int:
@@ -47,7 +49,7 @@ def _frontier(choices: dict, sealed: dict, exposure_sha256: str, source: dict) -
 
 
 def preflight(*, exposure_receipt: Path, exposure_sha256: str, choices_receipt: Path, choices_sha256: str,
-              **args) -> dict:
+              previous_receipt: Path | None = None, previous_sha256: str | None = None, **args) -> dict:
     """Bind the baseline and common panel before checking synthetic sensitivity."""
     choice_path = original.metadata_path(choices_receipt)
     choice_state = file_state(choice_path)
@@ -58,20 +60,51 @@ def preflight(*, exposure_receipt: Path, exposure_sha256: str, choices_receipt: 
     if output.exists() or output.is_symlink():
         raise FileExistsError(output)
     frontier = _frontier(choices, sealed, exposure_sha256, source)
+    require((previous_receipt is None) == (previous_sha256 is None), "heading_upper_parent_pair_required")
+    lineage = {
+        "experiment_sha256": inputs.experiment_sha256, "accepted_archive_set_sha256": inputs.archive_set_sha256,
+        "pr64_exposure_sha256": exposure_sha256, "pr65_choices_sha256": choices_sha256,
+        "common_panel_sha256": sealed["common_panel_sha256"], "baseline_rate_candidate": frontier,
+        "fixed_curvature_rate_weight": study.CONFIGS[frontier].weight_curvature_rate,
+    }
+    previous = None
+    if previous_receipt is not None:
+        path = original.metadata_path(previous_receipt)
+        registry.separate_output(output, [path.parent])
+        watched[path] = file_state(path)
+        previous, _ = original.pinned_json(path, previous_sha256)
+        reviewed = previous["source"]
+        require(previous["revision"] == screen.REVISION and previous["status"] == STOPPED
+                and reviewed["consumer_git_tree"] == PR66_INITIAL_TREE
+                and reviewed["consumer_runtime_source_sha256"] == PR66_INITIAL_RUNTIME
+                and all(previous[key] is False for key in (
+                    "residual_arrays_decoded", "model_fit_attempted", "inner_audit_numeric_opened",
+                    "outer_held_numeric_opened", "independent_outcomes_authorized")),
+                "heading_upper_stopped_parent_required")
+        equal_json(reviewed["consumer_runtime_versions"], source["consumer_runtime_versions"],
+                   "heading_upper_parent_runtime_versions")
+        equal_json(previous["protocol"], screen.PROTOCOL, "heading_upper_parent_protocol")
+        equal_json({key: previous[key] for key in lineage}, lineage, "heading_upper_parent_lineage")
     panel, covariates = repeated._common_panel(inputs, sealed, watched)
     baseline = study.CONFIGS[frontier]
     result = screen.diagnose(panel, covariates, baseline)
+    if previous is not None:
+        equal_json(previous["screen"], result, "heading_upper_parent_replay_parity")
+        upper = len(screen.BALANCE_FRACTIONS)
+        require(upper in result["feasible_candidates"]
+                and any(row["choice"] == upper for row in result["synthetic_covariance_probes"]),
+                "heading_upper_parent_requires_top_edge_choice")
+        result = screen.diagnose(panel, covariates, baseline, extend_upper=True)
     report = {
         "revision": screen.REVISION, "protocol": screen.PROTOCOL, "source": source,
         "status": STOPPED if result["stop_reasons"] else READY,
-        "experiment_sha256": inputs.experiment_sha256, "accepted_archive_set_sha256": inputs.archive_set_sha256,
-        "pr64_exposure_sha256": exposure_sha256, "pr65_choices_sha256": choices_sha256,
-        "common_panel_sha256": sealed["common_panel_sha256"],
-        "baseline_rate_candidate": frontier, "fixed_curvature_rate_weight": baseline.weight_curvature_rate,
+        **lineage,
         "screen": result,
         "residual_arrays_decoded": False, "model_fit_attempted": False, "inner_audit_numeric_opened": False,
         "outer_held_numeric_opened": False, "independent_outcomes_authorized": False,
     }
+    if previous is not None:
+        report.update(revision=screen.UPPER_REVISION, protocol=screen.UPPER_PROTOCOL, initial_heading_sha256=previous_sha256)
     prior._recheck(args, source, watched)
     output.mkdir(mode=0o700, exist_ok=False)
     write(output / RECEIPT, report)

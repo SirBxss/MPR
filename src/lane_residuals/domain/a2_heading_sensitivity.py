@@ -29,6 +29,13 @@ PROTOCOL = {
     "descriptive_relative_band": rate.PROTOCOL["relative_margin"],
     "criterion": "baseline_feasible_and_equal_rms_disjoint_bands_with_at_least_one_interior_choice",
 }
+UPPER_REVISION = "a2-heading-upper-closure-v1"
+UPPER_PROTOCOL = {
+    **PROTOCOL,
+    "heading_balance_fractions": [*BALANCE_FRACTIONS, 4.],
+    "nominal_only_boundary_balance_fraction": 8.,
+    "boundary_rule": "next_doubling_fails_existing_passive_recovery_gate",
+}
 
 
 def _contrasts(probes: list[dict], feasible: list[int]) -> list[dict]:
@@ -49,12 +56,14 @@ def _contrasts(probes: list[dict], feasible: list[int]) -> list[dict]:
     return contrasts
 
 
-def diagnose(panel: pilot.Panel, covariates: dict[str, np.ndarray], baseline: ReferencePlannerConfig) -> dict:
+def diagnose(panel: pilot.Panel, covariates: dict[str, np.ndarray], baseline: ReferencePlannerConfig,
+             *, extend_upper: bool = False) -> dict:
     """Compare heading settings on pinned covariates and fixed synthetic second moments."""
     units = a2.PROTOCOL["normalization"]
     equal_cost = baseline.weight_lateral * (units["lateral_m"] / units["heading_rad"]) ** 2
     require(baseline.weight_heading < equal_cost * BALANCE_FRACTIONS[0], "heading_screen_baseline_grid_order")
-    configs = (baseline, *(replace(baseline, weight_heading=equal_cost * factor) for factor in BALANCE_FRACTIONS))
+    fractions = UPPER_PROTOCOL["heading_balance_fractions"] if extend_upper else BALANCE_FRACTIONS
+    configs = (baseline, *(replace(baseline, weight_heading=equal_cost * factor) for factor in fractions))
     _, anchor, _ = pilot.nominal_curvature_grid(panel, covariates)
     groups, group_index, contexts, original_best, tracking_limit = rate._nominal_inputs(panel, covariates, anchor)
     candidates = list(rate._candidate_reports(groups, group_index, contexts, tracking_limit, configs, range(len(configs))))
@@ -72,7 +81,7 @@ def diagnose(panel: pilot.Panel, covariates: dict[str, np.ndarray], baseline: Re
         reasons.append("fewer_than_two_feasible_heading_weights")
     elif not any(row["passes"] for row in contrasts):
         reasons.append("no_equal_rms_temporal_contrast_with_disjoint_bands_and_interior_choice")
-    return {
+    result = {
         "component_order": list(a2.COMPONENTS), "context_count": len(contexts), "equal_cost_heading_weight": equal_cost,
         "nominal_anchor": {"outing_ids": groups, "grid_best_tracking": original_best.tolist(),
                            "tracking_limit": tracking_limit.tolist()},
@@ -80,3 +89,13 @@ def diagnose(panel: pilot.Panel, covariates: dict[str, np.ndarray], baseline: Re
         "nominal_choice": rate._loss_summary(macro[:, -1], feasible, default=BASELINE) if feasible else None,
         "synthetic_covariance_probes": probes, "equal_rms_temporal_contrasts": contrasts, "stop_reasons": reasons,
     }
+    if extend_upper:
+        factor = UPPER_PROTOCOL["nominal_only_boundary_balance_fraction"]
+        boundary_config = replace(baseline, weight_heading=equal_cost * factor)
+        boundary, = rate._candidate_reports(groups, group_index, contexts, tracking_limit,
+                                            (*configs, boundary_config), (len(configs),))
+        boundary.update(heading_weight=boundary_config.weight_heading, heading_balance_fraction=factor)
+        result["nominal_only_boundary"] = boundary
+        if "passive_probe_recovery_failed" not in boundary["nominal_gate_failures"]:
+            reasons.append("next_doubling_did_not_fail_passive_recovery_gate")
+    return result

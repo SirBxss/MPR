@@ -41,3 +41,20 @@ separate protocol can freeze the axis and test the learned and empirical
 methods on development outcomes before committing independent evaluation
 data. Preserve a stopped screen and revisit engineering requirements for the
 task before proposing any wider search.
+
+## Bounded follow-up to a top-of-range stop
+
+The initial range can end while the next setting still passes the standard
+recovery probes. In that case a shared top-of-range choice is inconclusive
+about the heading axis. The separately versioned upper screen verifies and
+replays the sealed initial stop on the exact same panel. It adds only the
+4-times-balance setting to the decision grid. The next doubling, 8 times
+balance, is a nominal-only check and must fail the existing passive-recovery
+gate to close the tested range. The justification is the recovery check,
+which uses prescribed probes and no recorded outcomes. Persist both receipts.
+
+The matched-RMS 2% and feasibility criteria remain fixed. A stop with a
+verified nominal bound characterizes this discrete screen. Intermediate
+weights and other operating regimes are outside that result. A pass at
+the largest RMS alone requires an engineering plausibility check before
+any subsequent development comparison.

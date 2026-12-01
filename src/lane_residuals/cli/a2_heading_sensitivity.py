@@ -13,7 +13,11 @@ def main(argv: list[str] | None = None) -> int:
     for option in ("experiment-sha256", "archive-set-sha256", "expected-tree", "expected-runtime",
                    "exposure-sha256", "choices-sha256"):
         parser.add_argument("--" + option, required=True)
+    parser.add_argument("--previous-receipt", type=Path)
+    parser.add_argument("--previous-sha256")
     args = vars(parser.parse_args(argv))
+    if (args["previous_receipt"] is None) != (args["previous_sha256"] is None):
+        parser.error("--previous-receipt and --previous-sha256 must be supplied together")
     report = workflow.preflight(**args)
     result = report["screen"]
     print(report["status"])
@@ -22,6 +26,11 @@ def main(argv: list[str] | None = None) -> int:
     weights = {row["candidate"]: row["heading_weight"] for row in result["candidates"]}
     for row in result["candidates"]:
         print("Heading weight", row["heading_weight"], "nominal gate failures", row["nominal_gate_failures"])
+    if "nominal_only_boundary" in result:
+        row = result["nominal_only_boundary"]
+        print("Nominal-only boundary", row["heading_weight"], "maximum passive ratio",
+              max(max(values) for values in row["probe_tracking_fraction_of_passive"]),
+              "nominal gate failures", row["nominal_gate_failures"])
     for row in result["synthetic_covariance_probes"]:
         print("RMS m", row["sigma_m"], "rho per frame", row["rho"], "choice", weights[row["choice"]],
               "within 2%", [weights[i] for i in row["near_optimal_candidates"]])
