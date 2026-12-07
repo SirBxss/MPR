@@ -199,8 +199,12 @@ class IndexedStorageReaderTests(unittest.TestCase):
         import zstandard
         # This is valid ZSTD, not corruption. The MCAP header supplies the
         # already-capped size to the existing decoder's max_output_size.
-        compress = zstandard.ZstdCompressor(write_content_size=False).compress
-        with patch("mcap.writer.zstandard.compress", side_effect=compress):
+        compressor = zstandard.ZstdCompressor(write_content_size=False)
+        # MCAP 1.7 uses a per-writer compressor. Earlier writers call compress().
+        with (
+            patch("mcap.writer.zstandard.compress", compressor.compress),
+            patch("mcap.writer.zstandard.ZstdCompressor", return_value=compressor),
+        ):
             raw = self.recording().read_bytes()
         reader = self.reader(BytesIO(raw))
         index = reader.get_summary().chunk_indexes[-1]
