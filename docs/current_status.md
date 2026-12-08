@@ -1,6 +1,17 @@
 # Current project status
 
-## Current 28 November 2026 repeated steering-rate budget support
+## Current 8 December 2026 joint-weight benchmark
+
+The merged [Stage 1](a2_continuous_rate.md) replayed both discrete
+benchmarks and identified a shared active rate boundary among disturbance
+samplers on the development training panel. The separate
+[joint-weight benchmark](a2_joint_weights.md) checks whether varying
+curvature effort as well as curvature change alters that result. Both
+stages share the matched scenarios, fixed a2 score and nominal gates.
+The joint candidate awaits source review, exact-head CI and archived-input
+execution. These stages estimate predicted development performance.
+
+## Historical 28 November 2026 repeated steering-rate budget support
 
 PR #62 merged after the owner completed the bounded steering-rate design.
 The [common-support check](a2_repeated_budget_support.md) considers every
