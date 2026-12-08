@@ -178,12 +178,12 @@ def nominal_panel(panel: Panel, covariates: dict[str, np.ndarray], offsets: dict
 
 
 def empirical_profiles(panel: Panel, training: dict[str, np.ndarray], *,
-                       exact_replay: np.ndarray | None = None) -> np.ndarray:
+                       exact_replay: np.ndarray | None = None, seed: int = SEED) -> np.ndarray:
     """Sample intact windows and optionally record their exact query identities."""
     if exact_replay is not None:
         require(exact_replay.shape == (len(panel.contexts), DRAWS) and exact_replay.dtype == bool,
                 "budget_exact_replay_mask_shape")
-    rng = np.random.default_rng(SEED)
+    rng = np.random.default_rng(seed)
     parts = []
     for context_index, (target, by_outing) in enumerate(zip(panel.contexts, panel.donors)):
         eligible = [oid for oid in sorted(training) if oid in by_outing]

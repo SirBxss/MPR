@@ -36,9 +36,12 @@ class PreparedFold:
 
 
 def sample_arms(training_pool: np.ndarray, conditions: np.ndarray, offsets: np.ndarray,
-                family: FrozenFamily, checkpoint: Callable | None = None) -> dict[str, np.ndarray]:
+                family: FrozenFamily, checkpoint: Callable | None = None, *,
+                seed: int | None = None) -> dict[str, np.ndarray]:
     """Generate each law once; held residuals are absent from this interface."""
-    count, seed = policy.PROTOCOL["draws"], policy.PROTOCOL["seed"]
+    count = policy.PROTOCOL["draws"]
+    if seed is None:
+        seed = policy.PROTOCOL["seed"]
     result = {}
     def add(name: str, values: np.ndarray):
         require(values.shape == (1 if name == "zero_disturbance" else count, len(conditions), 21)
