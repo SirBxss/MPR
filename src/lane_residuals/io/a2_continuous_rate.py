@@ -161,6 +161,9 @@ def training_fold(inputs: reader.PilotInputs, accepted: AcceptedGrid) -> Trainin
             "continuous_rate_original_context_parity")
     sequences = tuple(seq for available in eligible.values()
                       for seq in pilot.spread(available, a2.CONTEXTS_PER_OUTING))
+    require([(seq.outing, seq.index, seq.start, seq.stop) for seq in sequences] ==
+            [(row["outing_id"], row["original_sequence_index"], row["original_start_row"], row["original_stop_row"])
+             for row in contexts], "continuous_rate_window_panel_identity")
     windows = []
     for query in sequences:
         options = {oid: pilot.donor_windows(query, donors) for oid, donors in eligible.items()}

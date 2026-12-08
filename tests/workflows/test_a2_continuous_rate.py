@@ -1,7 +1,9 @@
 """Regression tests for the sealed grid, training-only loading and evaluation barrier."""
 
+from functools import lru_cache
 import hashlib
 from pathlib import Path
+import shutil
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -14,10 +16,70 @@ from lane_residuals.domain.artifact_registry import RegistryError
 from lane_residuals.domain.recording_ingestion import RecordingIngestionError
 from lane_residuals.io import a2_budget_pilot as reader, a2_continuous_rate as evidence
 from lane_residuals.io import development_experiment as original
+from lane_residuals.workflows import a2_budget_pilot as prior, a2_budget_study as historical
 from lane_residuals.workflows import a2_continuous_rate as workflow
 from lane_residuals.workflows.locked_development_export import write
 from lane_residuals.workflows.planner_parameter_selection import sample_arms
 from tests.io.parameter_selection_fixture import data, frozen_family, pack
+from tests.workflows.test_a2_budget_study import synthetic_exposure
+
+
+class HistoricalRateReplayTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        scratch = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(scratch.cleanup)
+        cls.root = Path(scratch.name)
+        cls.fixture, cls.args, source, _ = synthetic_exposure(cls.root)
+        cls.source = {
+            **source, "consumer_git_tree": workflow.PR65_TREE,
+            "consumer_runtime_source_sha256": workflow.PR65_RUNTIME,
+        }
+        # Exact results repeat at the same config and speed across every subset and arm.
+        cls.control_map = staticmethod(lru_cache(maxsize=None)(a2.control_map_for_config))
+        with (patch.object(prior, "source_guard", return_value=cls.source),
+              patch.object(a2, "control_map_for_config", cls.control_map)):
+            cls.study = historical.select(**cls.args)
+
+    def replay(self, directory):
+        with (patch.object(prior, "source_guard", return_value=self.source),
+              patch.object(a2, "control_map_for_config", self.control_map)):
+            return workflow._replay_rate_grid(
+                {**self.args, "output": self.root / "continuous"}, directory,
+                original.sha(directory / historical.CHOICES),
+                self.args["exposure_receipt"], self.args["exposure_sha256"],
+            )
+
+    def test_replays_full_grid_when_every_arm_selected_one_candidate(self):
+        candidates = self.study["fixed_rate_candidate_indices"]
+        self.assertEqual(len(candidates), 3)
+        self.assertEqual({row["candidate"] for subset in self.study["subsets"] for row in subset["choices"].values()},
+                         {candidates[-1]})
+        directory = self.args["output"]
+        pinned_selection = original.sha(directory / historical.CHOICES)
+        with patch.object(reader, "open_accepted_outing", wraps=reader.open_accepted_outing) as opened:
+            replayed = self.replay(directory)
+        self.assertEqual(replayed["grid_candidates"], candidates)
+        self.assertEqual(len(replayed["reproduced_subsets"]), 16)
+        for old, new in zip(self.study["subsets"], replayed["reproduced_subsets"]):
+            self.assertEqual(new["64_and_32_candidate"],
+                             {arm: [row["candidate"], row["prefix_candidate"]] for arm, row in old["choices"].items()})
+        self.assertEqual({call.args[0].outing_id for call in opened.call_args_list}, set(self.fixture.outings[1:-1]))
+        self.assertEqual(original.sha(directory / historical.CHOICES), pinned_selection)
+
+    def test_explicit_rejection_of_partial_history_precedes_numeric_archive_access(self):
+        directory = self.root / "partial"
+        shutil.copytree(self.args["output"], directory)
+        path = directory / historical.CHOICES
+        frozen, _ = original.pinned_json(path, original.sha(path))
+        subset = frozen["subsets"][0]
+        subset["choices"]["one_state_ar"] = {"status": "fit_or_sampling_failed", "failure_type": "ValueError"}
+        (directory / "subsets.private/01.private.json").write_bytes(original.encoded(subset))
+        path.write_bytes(original.encoded(frozen))
+        with patch.object(reader, "open_accepted_outing") as opened:
+            with self.assertRaisesRegex(RegistryError, "continuous_rate_historical_requires_complete_ar_selections"):
+                self.replay(directory)
+        opened.assert_not_called()
 
 
 class ContinuousRateWorkflowTests(unittest.TestCase):
@@ -103,6 +165,26 @@ class ContinuousRateWorkflowTests(unittest.TestCase):
             with self.assertRaisesRegex(RecordingIngestionError, "original_draw_digest"):
                 workflow._replay_effort_grid(training, self.family, accepted)
         grid.assert_not_called()
+
+    def test_shared_rate_matches_pr58_scoring_components_and_tracking(self):
+        contexts = self.fixture.plan["folds"][0]["training_contexts"]
+        speeds = np.full(contexts[-1]["stop_row"], 20.)
+        rng = np.random.default_rng(854)
+        zero = np.zeros((1, len(speeds), 21))
+        original_draws = {"zero_disturbance": zero, **{
+            arm: rng.normal(0, .04, (64, len(speeds), 21)) for arm in a2.ARMS[1:]
+        }}
+        grid = a2.grid_costs(original_draws, speeds, contexts)
+        selection = a2.select_parameters(grid, [row["outing_id"] for row in contexts])
+        diagnostics = selection["settings"]["draws_64_gate_0.20"]["nominal_diagnostics"]
+        bank = {**original_draws, "empirical_windows": original_draws["empirical"]}
+        point = policy.frozen_evaluator(bank, speeds, contexts, diagnostics["grid_best_tracking_by_outing"])(policy.DEFAULT)
+        parity = workflow._shared_default_parity(point, selection)
+        self.assertTrue(parity["passed"])
+        self.assertEqual(parity["weight"], a2.BASE.weight_curvature_rate)
+        selection["predicted_macro_metrics"][a2.DEFAULT][0][0][0] += .01
+        with self.assertRaisesRegex(RegistryError, "continuous_rate_shared_default_macro_components"):
+            workflow._shared_default_parity(point, selection)
 
     def test_independent_sampling_waits_for_exact_seal(self):
         output = self.root / "run"

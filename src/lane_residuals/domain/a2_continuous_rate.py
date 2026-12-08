@@ -11,25 +11,30 @@ from . import a2_budget_pilot as pilot, a2_budget_study as study
 from . import a2_rate_design as rate, planner_parameter_selection as a2
 from .artifact_registry import require
 
-REVISION = "a2-continuous-rate-v1"
+REVISION = "a2-continuous-rate-v2"
+SCOPE = "development_training_contexts_simulated_draws"
 ARMS = (*a2.ARMS, "empirical_windows")
 GRID = tuple(float(cfg.weight_curvature_rate) for cfg in study.CONFIGS[:8])
 LOW, HIGH = math.log2(GRID[0]), math.log2(GRID[-1])
 DEFAULT = math.log2(GRID[rate.DEFAULT])
 FINE_STEPS = 128
+COARSE_STEP = (HIGH - LOW) / (FINE_STEPS // 2)
 LOG_RESOLUTION = 1e-5
 FLAT_SLOPE = .001
 PRACTICAL_BAND = .02
+NEAR_BEST_SPAN_LIMIT = 1.
 EVALUATION_SEED = 193403
 RESPONSE_NAMES = ("total", "paired")
 PROTOCOL = {
     "revision": REVISION,
-    "historical_rate_grid": list(GRID),
+    "matched_discrete_rate_grid": list(GRID),
     "log2_rate_bounds": [LOW, HIGH],
     "scan_intervals": [FINE_STEPS // 2, FINE_STEPS],
     "refinement_log2_tolerance": LOG_RESOLUTION,
     "flat_relative_loss_per_octave": FLAT_SLOPE,
     "near_best_relative_margin": PRACTICAL_BAND,
+    "resolution_limits_log2": {"coarse_or_prefix_displacement": COARSE_STEP,
+                               "near_best_span": NEAR_BEST_SPAN_LIMIT},
     "arms": list(ARMS),
     "selection_seed": a2.PROTOCOL["seed"],
     "evaluation_seed": EVALUATION_SEED,
@@ -38,7 +43,7 @@ PROTOCOL = {
     "primary_response": "total",
     "metrics": list(a2.COMPONENTS),
     "outer_score": a2.PROTOCOL["loss"],
-    "nominal_gate": rate.PROTOCOL["tracking_reference"],
+    "nominal_gate": "original_pr58_effort_grid_best_per_training_outing",
     "ties": "default_then_lower_weight_within_a2_absolute_tolerance",
 }
 
@@ -120,7 +125,8 @@ def frozen_evaluator(draws: dict[str, np.ndarray], speeds: np.ndarray,
         peaks = np.concatenate([context_peaks, [row[2] for row in probes]])
         failures = rate._candidate_reasons(tracking, tracking_limit, probe_ratio, peaks)
         return RatePoint(
-            gate={"failures": failures, "tracking_slack_by_outing": (tracking_limit - tracking).tolist(),
+            gate={"failures": failures, "nominal_tracking_by_outing": tracking.tolist(),
+                  "tracking_slack_by_outing": (tracking_limit - tracking).tolist(),
                   "passive_ratio_slack": float(rate.PROTOCOL["passive_probe_tracking_fraction"] - probe_ratio.max()),
                   "peak_slack_acceleration_jerk": (np.asarray(pilot.NOMINAL_PEAK_LIMIT) - peaks.max(axis=0)).tolist()},
             draw_scores={arm: macro[:, lo:hi] for arm, lo, hi in zip(ARMS, bounds[:-1], bounds[1:])},
@@ -176,6 +182,17 @@ def _choose(points: list[float], loss: Callable[[float], float]) -> float | None
     best = min(loss(x) for x in points)
     tied = [x for x in points if loss(x) <= best + a2.PROTOCOL["numerical_tie_tolerance"]]
     return DEFAULT if DEFAULT in tied else min(tied)
+
+
+def _resolution_flags(best: float | None, coarse: float | None, prefix: float | None,
+                      near: list[list[float]]) -> list[str]:
+    if best is None:
+        return ["no_feasible_choice"]
+    flags = [label for label, estimate in (("coarse_scan_unresolved", coarse), ("draw_prefix_unresolved", prefix))
+             if estimate is None or abs(best - estimate) > COARSE_STEP]
+    if near[-1][1] - near[0][0] > NEAR_BEST_SPAN_LIMIT:
+        flags.append("wide_near_best_region")
+    return flags
 
 
 def inspect_landscape(evaluate: Callable[[float], RatePoint], arms: tuple[str, ...] = ARMS) -> dict:
@@ -236,21 +253,30 @@ def inspect_landscape(evaluate: Callable[[float], RatePoint], arms: tuple[str, .
             fine_best = _choose([x for x in fine if evaluate(x).feasible], loss)
             grid_best = _choose(feasible_grid, loss)
             prefix_best = _choose(passing, lambda x: loss(x, PROTOCOL["prefix_draws"]))
+            adjacent_failures = sorted({failure for edge in boundaries if best == edge["passing_log2"]
+                                        for failure in edge["failures"]})
+            position = None
+            if best is not None:
+                if best in (LOW, HIGH):
+                    position = "declared_bracket_edge"
+                elif adjacent_failures:
+                    position = "gate_boundary"
+                else:
+                    position = "interior"
             curves[arm][name] = {
                 "grid_log2": grid_best, "continuous_log2": best, "coarse_scan_log2": coarse_best,
                 "fine_scan_log2": fine_best, "prefix_scan_log2": prefix_best,
                 "continuous_loss": None if best is None else loss(best),
                 "grid_loss": None if grid_best is None else loss(grid_best),
-                "selected_position": (None if best is None else
-                                      "feasible_edge" if any(best in interval for interval in intervals)
-                                      else "interior"),
+                "selected_position": position, "adjacent_gate_failures": adjacent_failures,
+                "resolution_flags": _resolution_flags(best, coarse_best, prefix_best, near),
                 "local_minima": basins, "feasible_near_best_log2_regions": near,
                 "flat_log2_regions": flats,
             }
     rows = []
     for x in sorted(set(points) | local_points):
         point = evaluate(x)
-        rows.append({"log2_weight": x, "weight": 2.0 ** x, "historical_rate": x in grid,
+        rows.append({"log2_weight": x, "weight": 2.0 ** x, "matched_grid_rate": x in grid,
                      "scan_point": x in fine, "feasible": point.feasible, "nominal": point.gate,
                      "scores": {arm: {name: {
                          str(count): point.draw_scores[arm][response, :count].mean(axis=0).tolist()
@@ -273,6 +299,8 @@ def evaluate_frozen(landscape: dict, evaluate: Callable[[float], RatePoint]) -> 
         delta = new.draw_scores[arm][0, :, -1] - old.draw_scores[arm][0, :, -1]
         comparisons[arm] = {
             "grid_weight": 2.0 ** grid, "continuous_weight": 2.0 ** continuous,
+            "identical_policy": grid == continuous,
+            "selected_position": policy["selected_position"], "resolution_flags": policy["resolution_flags"],
             "grid_metric_means": old.draw_scores[arm][0].mean(axis=0).tolist(),
             "continuous_metric_means": new.draw_scores[arm][0].mean(axis=0).tolist(),
             "continuous_minus_grid_loss": float(delta.mean()),

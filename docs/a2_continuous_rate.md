@@ -15,10 +15,10 @@ contexts and the existing simulator.
 | --- | --- | --- |
 | State | Lateral error `d` in metres, heading error `psi` in radians and previous curvature correction `u_prev` in inverse metres | Lateral offset, vehicle heading, curvature and curvature rate. The desired heading, curvature and curvature rate come from the reference curve |
 | Input | Current curvature correction `u` in inverse metres | Curvature acceleration `ddot_kappa` in inverse metres per second squared |
-| Prediction model | Frozen speed and 0.1 s prediction step. With `h = v * dt`, update `d_next = d + h * psi`, `psi_next = psi + h * u` and `u_prev_next = u`. The 25-step planning reference is the interpolated lateral residual around the nominal motion | Time-varying affine dynamics from planned velocity and orientation of the estimated reference. Propagation and replanning use a transformation between simulation and estimated curve frames |
-| Inner state costs | Lateral tracking to the perturbed offset and heading recovery toward zero, both on the next state. The terminal tracking terms are multiplied by four | Quadratic tracking of lateral offset, heading, curvature and curvature rate. State and input weights at step `t` are the initial weights multiplied by `beta ** t`, including terminal state weights |
+| Prediction model | Frozen speed and 0.1 s prediction step. With `h = v * dt`, update `d_next = d + h * psi`, `psi_next = psi + h * u` and `u_prev_next = u`. The 25-step planning reference is the interpolated lateral residual around the nominal motion | Time-varying affine dynamics with planned velocity in the matrices and estimated reference heading as an additive disturbance. Their experiment used 30 prediction steps at 0.1 s. Propagation and replanning use a transformation between simulation and estimated curve frames |
+| Inner state costs | Lateral tracking to the perturbed offset and heading recovery toward zero, both on the next state. The terminal tracking terms are multiplied by four | Quadratic tracking of lateral offset, heading, curvature and curvature rate. The same `beta ** t` decay applies to state terms through step `N` and to input terms through step `N - 1` |
 | Inner input costs | Curvature effort `u ** 2` and per-step curvature change `(u - u_prev) ** 2` | Quadratic penalty on curvature acceleration |
-| Constraints and forward solve | Affine dynamics and a positive input penalty yield an unconstrained strictly convex LQ tracking solve. Nominal tracking, passive recovery and peak gates constrain the **outer** weight choices | Predicted affine dynamics and explicit lower and upper input bounds. Their experiments used OSQP for the inner convex QP |
+| Constraints and forward solve | Affine dynamics and a positive input penalty yield an unconstrained strictly convex LQ tracking solve. Nominal tracking, passive recovery and peak gates constrain the **outer** weight choices | Predicted affine dynamics and explicit lower and upper input bounds. Their experiments used OSQP for the inner convex QP. The numerical bound values and their activity are unspecified |
 | Outer loss | A separate, fixed normalized tracking, acceleration and jerk sum on the local error-state rollout. Average across disturbance draws, signed recovery tasks, contexts and outings | A separate fixed desired driving cost evaluating the driven states and inputs relative to the reference used for simulation. They used differential evolution for the outer search |
 
 At constant prediction cadence, the MPR change penalty is proportional to a
@@ -63,13 +63,19 @@ as a diagnostic. Both use the same nominal gates.
    PR 65 choices, the exact training-only panel, the original sampler seeds
    and each saved one-state AR checkpoint. Recompute both draw prefixes,
    every score component and the chosen grid index for both arms on all 16
-   subsets. Require exact agreement with the saved selection records.
+   subsets using the full sealed selection grid. Require exact agreement
+   with the saved selection records. This replay requires a successful AR
+   selection on every subset and stops before opening numeric outing
+   archives if the study has a partial set of fits.
 2. **Replay original effort grid.** Use the lexicographically first fold
    of the accepted PR 58 result. Reconstruct the original 12 contexts per
    training outing, restore the six fitted states and solver calibrations,
    and require exact array hashes for all eight samplers. Re-run the
    original nine-candidate grid and compare every selection field to its
-   sealed predecessor. A mismatch stops the study before scanning.
+   sealed predecessor. At the shared rate of 4,096, also check the continuous
+   evaluator's 64- and 32-draw macro components and per-training-outing
+   nominal tracking against the PR 58 scores to absolute and relative
+   tolerance of 1e-12. A mismatch stops the study before scanning.
 3. **Freeze the full rate landscape.** Keep the controller, task,
    loss and original-grid nominal tracking anchor. Retain the old frame
    resampler and add the intact-window empirical comparator with the
@@ -77,14 +83,19 @@ as a diagnostic. Both use the same nominal gates.
    exact query replay because the contexts are in the training fold.
    Use the same scenarios for every method and freeze each sampler's 64
    draws at seed 193401 across all rate values. Scan log2 weights from
-   10 to 17 with 128 intervals and include each exact historical weight.
-   The 64-interval nested scan and the 32-draw prefix diagnose sensitivity.
+   10 to 17 with 128 intervals. The replay verifies that the declared grid
+   covers each exact historical rate candidate. The 64-interval nested scan
+   and the 32-draw prefix diagnose sensitivity.
    Refine observed gate transitions by bisection and detected local
    minima by bounded one-dimensional search. Record binding constraints,
    each sampled total and paired score, infeasible points, feasible
    intervals, local minima, 2% near-best regions and adjacent relative
-   slopes below 0.1% per octave. Report feasible bracket edges and all
-   discrete and continuous choices. Finite resolution limits detection
+   slopes below 0.1% per octave. Report interior choices, gate boundaries
+   with adjacent failures and margins, and declared bracket edges separately.
+   Read the choice as unresolved if the coarse scan or 32-draw prefix
+   lacks a choice or differs by more than one coarse step in log2 weight,
+   or the span of the sampled 2% near-best regions exceeds one octave.
+   Finite resolution limits detection
    of narrow unsampled basins or feasibility gaps. A missing feasible
    grid comparator produces a stopped receipt.
 4. **Evaluate frozen choices on fresh draws.** Verify the externally
@@ -93,8 +104,13 @@ as a diagnostic. Both use the same nominal gates.
    selections on the matched draw bank. Report the paired cost difference
    and its Monte Carlo standard error, and score each policy under the
    common window sampler as a diagnostic. These standard errors quantify
-   draw noise on the specified panel. Outing-level generalization
-   requires independent observed outcomes.
+   draw noise on the specified development training panel. The fixed-grid
+   choice is the matched Stage 1 baseline on this panel. The historical
+   PR 65 choices are reported separately in the parity receipt. Identical
+   choices produce a zero difference by construction, including at a
+   declared bracket edge where the search beyond that edge is unresolved.
+   Zero-disturbance scores have zero draw variance by construction.
+   Outing-level generalization requires independent observed outcomes.
 
 The two historical roles are source-specific. PR 65 reproduction uses its
 five original calibration outings and reads neither of its outcome archives.
@@ -102,7 +118,11 @@ The PR 58 benchmark uses its original six training outings and excludes its
 outer held outing before resolving the outcome object path. The earlier
 PR 65 development audit outing is in the accepted PR 58 training fold,
 so it has a training role here and is ineligible as a Stage 1 holdout.
-The evaluation bank also uses training contexts. Source pins, checkpoints
+Report the Stage 1 results separately from the PR 65 and PR 69 audits.
+The fitted models and empirical donors come from the training outings.
+Both draw banks use that fold’s training contexts. Empirical windows can
+replay the context itself and the receipt counts
+those cases. Source pins, checkpoints
 and training roles are verified before using samples. Reserved final
 outings remain outside the experiment.
 

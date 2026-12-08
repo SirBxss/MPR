@@ -32,8 +32,10 @@ class ContinuousRateTests(unittest.TestCase):
         self.assertAlmostEqual(total["continuous_log2"], 11.63, places=4)
         self.assertLess(total["continuous_loss"], total["grid_loss"])
         self.assertEqual(total["selected_position"], "interior")
-        self.assertEqual(len(result["curves"]["model"]["paired"]["flat_log2_regions"]), 2)
-        self.assertEqual([row["weight"] for row in result["points"] if row["historical_rate"]], list(rate.GRID))
+        paired = result["curves"]["model"]["paired"]
+        self.assertEqual(len(paired["flat_log2_regions"]), 2)
+        self.assertIn("wide_near_best_region", paired["resolution_flags"])
+        self.assertEqual([row["weight"] for row in result["points"] if row["matched_grid_rate"]], list(rate.GRID))
 
     def test_retains_boundary_and_resolution_diagnostics(self):
         def objective(x):
@@ -50,10 +52,25 @@ class ContinuousRateTests(unittest.TestCase):
         result = rate.inspect_landscape(decreasing, ("model",))
         total = result["curves"]["model"]["total"]
         self.assertEqual(total["continuous_log2"], rate.HIGH)
-        self.assertEqual(total["selected_position"], "feasible_edge")
+        self.assertEqual(total["selected_position"], "declared_bracket_edge")
         self.assertAlmostEqual(total["prefix_scan_log2"], 10.9, places=4)
+        self.assertIn("draw_prefix_unresolved", total["resolution_flags"])
         self.assertEqual(result["bracket_edge_feasible"], [False, True])
         self.assertFalse(total["local_minima"])
+
+    def test_gate_boundary_reports_the_adjacent_failure(self):
+        bound = 14.36
+
+        def objective(x):
+            scores = np.full((2, 64, 4), 20 - x)
+            return rate.RatePoint({"failures": [] if x <= bound else ["tracking"]}, {"model": scores})
+
+        result = rate.inspect_landscape(objective, ("model",))
+        total = result["curves"]["model"]["total"]
+        self.assertEqual(total["selected_position"], "gate_boundary")
+        self.assertEqual(total["adjacent_gate_failures"], ["tracking"])
+        self.assertLessEqual(bound - total["continuous_log2"], rate.LOG_RESOLUTION)
+        self.assertGreaterEqual(bound, total["continuous_log2"])
 
     def test_reports_entire_infeasible_bracket(self):
         point = rate.RatePoint({"failures": ["tracking"]}, {"model": np.ones((2, 1, 4))})
@@ -89,9 +106,14 @@ class ContinuousRateTests(unittest.TestCase):
             draws = np.tile(np.arange(64)[:, None], (2, 1, 4)).astype(float) + x
             return rate.RatePoint({"failures": []}, {arm: draws for arm in rate.ARMS})
 
-        landscape = {"curves": {arm: {"total": {"grid_log2": 14., "continuous_log2": 15.5}}
-                                for arm in rate.ARMS}}
+        landscape = {"curves": {arm: {"total": {
+            "grid_log2": 14., "continuous_log2": 14. if arm == "empirical_windows" else 15.5,
+            "selected_position": "interior", "resolution_flags": [],
+        }} for arm in rate.ARMS}}
         result = rate.evaluate_frozen(landscape, eval_point)
         self.assertEqual(set(requested), {14., 15.5})
         self.assertEqual(result["empirical"]["continuous_minus_grid_loss"], 1.5)
         self.assertEqual(result["empirical"]["paired_monte_carlo_standard_error"], 0.)
+        self.assertFalse(result["empirical"]["identical_policy"])
+        self.assertTrue(result["empirical_windows"]["identical_policy"])
+        self.assertEqual(result["empirical_windows"]["continuous_minus_grid_loss"], 0.)
