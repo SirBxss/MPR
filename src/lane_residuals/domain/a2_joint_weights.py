@@ -2,15 +2,16 @@
 
 from functools import lru_cache
 import time
-from typing import Callable
+from typing import Callable, Iterable, Sequence
 
 import numpy as np
 
 from . import a2_continuous_rate as stage1, planner_parameter_selection as a2
-from .a2_joint_dynamics import BASE_WEIGHTS, BOUNDS, JointEvaluator
+from .a2_joint_dynamics import BASE_WEIGHTS, BOUNDS, JointEvaluator, native_config
 from .artifact_registry import require
+from .reference_planner import ReferencePlannerConfig
 
-REVISION = "a2-joint-weights-v1"
+REVISION = "a2-joint-weights-v2"
 SCOPE = stage1.SCOPE
 STEP = .25
 SOBOL_SEED = 193405
@@ -22,11 +23,15 @@ FD_ATOL = 1e-8
 FD_RTOL = 5e-5
 REFINE_TOLS = (1e-8, 1e-11)
 ACTIVE_TOL = 1e-6
+GATE_PROBE_STEP = 2 * stage1.LOG_RESOLUTION
 STARTS = 4
 CUT_PASSES = 3
 SOLVER_ITERS = 32
 BASE_POINT = (0., 0.)
 COUNTS = (stage1.PROTOCOL["draws"], stage1.PROTOCOL["prefix_draws"])
+RESOLUTION_LIMITS = {"coarse_or_prefix_displacement": 2 * STEP,
+                     "solver_tolerance_displacement": stage1.LOG_RESOLUTION,
+                     "near_best_span": stage1.NEAR_BEST_SPAN_LIMIT}
 PROTOCOL = {
     "revision": REVISION, "scope": SCOPE, "stage1_revision": stage1.REVISION,
     "coordinates": ["log2_effort_ratio", "log2_curvature_change_ratio"],
@@ -34,8 +39,11 @@ PROTOCOL = {
     "mesh_step_log2": STEP, "coarse_mesh_step_log2": 2 * STEP,
     "sobol_seed": SOBOL_SEED, "sobol_points": 2 ** SOBOL_POWER,
     "gate_boundary_tolerance_log2": stage1.LOG_RESOLUTION, "active_slack_tolerance": ACTIVE_TOL,
+    "nearby_gate_probe_step_log2": GATE_PROBE_STEP, "resolution_limits_log2": RESOLUTION_LIMITS,
+    "resolution_displacement": "maximum_absolute_coordinate_change",
     "finite_difference_step": FD_STEP, "finite_difference_atol": FD_ATOL, "finite_difference_rtol": FD_RTOL,
     "stage1_slice_atol": PARITY_ATOL, "stage1_slice_rtol": PARITY_RTOL,
+    "joint_native_parity": "all_arms_responses_and_draws_at_gradient_probes_and_selected_coordinates",
     "local_solver": "SLSQP_with_exact_constraint_row_gradients_and_peak_row_separation",
     "starts": STARTS, "iterations_per_pass": SOLVER_ITERS, "maximum_cut_passes": CUT_PASSES,
     "solver_tolerances": list(REFINE_TOLS), "near_best_relative_margin": stage1.PRACTICAL_BAND,
@@ -61,11 +69,21 @@ def _all_components(point) -> np.ndarray:
                       for response in stage1.RESPONSE_NAMES] for arm in stage1.ARMS])
 
 
+def _gate_margin_error(actual: dict, expected: dict, check: str) -> float:
+    require(actual["failures"] == expected["failures"], check + "_gate_changed")
+    maximum = 0.
+    for key in ("nominal_tracking_by_outing", "tracking_slack_by_outing",
+                "passive_ratio_slack", "peak_slack_acceleration_jerk"):
+        value, target = np.asarray(actual[key]), np.asarray(expected[key])
+        require(value.shape == target.shape and np.allclose(value, target, rtol=PARITY_RTOL, atol=PARITY_ATOL),
+                check + "_gate_margin_changed")
+        maximum = max(maximum, float(np.max(np.abs(value - target))))
+    return maximum
+
+
 def verify_stage1_slice(evaluator: JointEvaluator, landscape: dict) -> dict:
     """Check all sealed Stage 1 points, including the refined edges and prefixes."""
     max_component_error, max_gate_error = 0., 0.
-    gate_keys = ("nominal_tracking_by_outing", "tracking_slack_by_outing",
-                 "passive_ratio_slack", "peak_slack_acceleration_jerk")
     for row in landscape["points"]:
         point = evaluator((0., row["log2_weight"] - stage1.DEFAULT))
         expected = np.asarray([[[row["scores"][arm][response][str(count)] for count in COUNTS]
@@ -73,17 +91,34 @@ def verify_stage1_slice(evaluator: JointEvaluator, landscape: dict) -> dict:
         values = _all_components(point)[..., 0]
         require(values.shape == expected.shape and np.allclose(values, expected, rtol=PARITY_RTOL, atol=PARITY_ATOL),
                 "joint_stage1_slice_loss_changed")
-        require(point.nominal.feasible == row["feasible"] and
-                point.nominal.gate["failures"] == row["nominal"]["failures"], "joint_stage1_slice_gate_changed")
+        require(point.nominal.feasible == row["feasible"], "joint_stage1_slice_gate_changed")
         max_component_error = max(max_component_error, float(np.max(np.abs(values - expected))))
-        for key in gate_keys:
-            actual, target = np.asarray(point.nominal.gate[key]), np.asarray(row["nominal"][key])
-            require(actual.shape == target.shape and np.allclose(actual, target, rtol=PARITY_RTOL, atol=PARITY_ATOL),
-                    "joint_stage1_slice_gate_margin_changed")
-            max_gate_error = max(max_gate_error, float(np.max(np.abs(actual - target))))
+        max_gate_error = max(max_gate_error, _gate_margin_error(point.nominal.gate, row["nominal"], "joint_stage1_slice"))
     require(bool(landscape["points"]), "joint_missing_stage1_slice")
     return {"points": len(landscape["points"]), "max_component_error": max_component_error,
             "max_gate_margin_error": max_gate_error, "choices_log2": stage1_choices(landscape)}
+
+
+def verify_native_points(evaluator: JointEvaluator,
+                         native: Callable[[ReferencePlannerConfig], stage1.RatePoint],
+                         coordinates: Iterable[Sequence[float]]) -> dict:
+    """Compare all draw-level scores and nominal gates to the native rollout."""
+    checks = []
+    for point in sorted({_key(z) for z in coordinates}):
+        joint = evaluator(point)
+        expected = native(native_config(point))
+        maximum = 0.
+        for arm in stage1.ARMS:
+            for name, scores in zip(stage1.RESPONSE_NAMES, expected.draw_scores[arm]):
+                values = joint.samples(arm, name)[..., 0]
+                require(values.shape == scores.shape and np.allclose(values, scores, rtol=PARITY_RTOL, atol=PARITY_ATOL),
+                        "joint_native_rollout_loss_changed")
+                maximum = max(maximum, float(np.max(np.abs(values - scores))))
+        margin_error = _gate_margin_error(joint.nominal.gate, expected.gate, "joint_native_rollout")
+        checks.append({"log2": point, "max_draw_component_error": maximum,
+                       "max_gate_margin_error": margin_error, "feasible": joint.nominal.feasible})
+    require(bool(checks), "joint_native_rollout_missing_points")
+    return {"passed": True, "checks": checks}
 
 
 def verify_gradients(evaluator: JointEvaluator, anchors: dict) -> dict:
@@ -110,9 +145,13 @@ def verify_gradients(evaluator: JointEvaluator, anchors: dict) -> dict:
     return {"passed": True, "checks": records}
 
 
+def _log2_displacement(left, right) -> float:
+    return float(np.max(np.abs(np.subtract(left, right))))
+
+
 def _passing_end(passed, failed, feasible: Callable) -> tuple[tuple, tuple]:
     """Bisect a pass/fail bracket and retain its admissible side."""
-    while np.max(np.abs(np.subtract(passed, failed))) > stage1.LOG_RESOLUTION:
+    while _log2_displacement(passed, failed) > stage1.LOG_RESOLUTION:
         middle = _key((np.asarray(passed) + failed) / 2)
         if feasible(middle):
             passed = middle
@@ -206,19 +245,44 @@ def _landscape_diagnostics(loss: np.ndarray, feasible: np.ndarray, axes: tuple[n
     cells = feasible[:-1, :-1] & feasible[1:, :-1] & feasible[:-1, 1:] & feasible[1:, 1:]
     mixed = (loss[1:, 1:] - loss[:-1, 1:] - loss[1:, :-1] + loss[:-1, :-1]) / STEP**2
     return {"sampled_minimum_components": _groups(minima, axes), "near_best_components": _groups(near, axes),
+            "near_best_span_log2": [float(np.ptp(axis[idx])) for axis, idx in zip(axes, np.where(near))]
+            if near.any() else None,
             "flat_adjacent_edges": flat_count, "points_touching_flat_edges": _groups(flat_vertices, axes),
             "mixed_difference_feasible_cells": int(cells.sum()),
             "max_abs_mixed_loss_difference": float(np.max(np.abs(mixed[cells]))) if cells.any() else None}
 
 
-def _positions(nominal, z) -> dict:
+def _resolution_flags(row: dict) -> list[str]:
+    selected = row["selected_log2"]
+    threshold = RESOLUTION_LIMITS["coarse_or_prefix_displacement"]
+    flags = [label for label, estimate in (
+        ("coarse_scan_unresolved", row["coarse_mesh_choice_log2"]),
+        ("draw_prefix_unresolved", row["prefix_choice_among_arm_candidate_pool_log2"]),
+    ) if estimate is None or _log2_displacement(selected, estimate) > threshold]
+    if row["tolerance_displacement_log2"] > RESOLUTION_LIMITS["solver_tolerance_displacement"]:
+        flags.append("solver_tolerance_sensitive")
+    span = row["landscape"]["total"]["near_best_span_log2"]
+    if span is None:
+        flags.append("near_best_region_unresolved_on_mesh")
+    elif max(span) > RESOLUTION_LIMITS["near_best_span"]:
+        flags.append("wide_near_best_region")
+    return flags
+
+
+def _positions(nominal, z, gate: Callable) -> dict:
     rows = nominal.constraints[:, 0]
     slacks = {kind: float(rows[span].min()) for kind, span in nominal.gate_rows}
     bounds = [side for coordinate, (lo, hi), name in zip(z, BOUNDS, PROTOCOL["coordinates"])
               for side, edge in ((name + "_lower", lo), (name + "_upper", hi)) if abs(coordinate - edge) <= ACTIVE_TOL]
     active = [kind for kind, slack in slacks.items() if slack <= ACTIVE_TOL]
+    lo, hi = np.asarray(BOUNDS).T
+    offsets = (-GATE_PROBE_STEP, 0., GATE_PROBE_STEP)
+    probes = {_key(np.clip(np.add(z, (a, b)), lo, hi)) for a in offsets for b in offsets} - {z}
+    failed = [(point, gate(point)["failures"]) for point in sorted(probes)]
+    failures = [{"log2": point, "failures": reasons} for point, reasons in failed if reasons]
     return {"active_nominal_gates": active, "declared_box_edges": bounds, "min_constraint_slack": slacks,
-            "position": "declared_box_edge" if bounds else "gate_boundary" if active else "interior"}
+            "nearby_nominal_failure_probes": failures,
+            "position": "declared_box_edge" if bounds else "gate_boundary" if active or failures else "interior"}
 
 
 def search(evaluator: JointEvaluator, anchors: dict) -> dict:
@@ -309,32 +373,37 @@ def search(evaluator: JointEvaluator, anchors: dict) -> dict:
         pool = sorted(set(ranked + [z for z, _ in refined + [tighter]]), key=lambda x: (loss(x), x))
         best = next(z for z in pool if native_feasible(z))
         chosen = anchor if loss(anchor) <= loss(best) + a2.PROTOCOL["numerical_tie_tolerance"] else best
-        coarse = [z for (i, j), z in mesh_points.items() if i % 2 == j % 2 == 0 and feasible(z)]
-        prefix_choice = min(set(pool + [chosen]), key=lambda x: (loss(x, 1), x))
+        coarse = sorted((z for (i, j), z in mesh_points.items() if i % 2 == j % 2 == 0 and feasible(z)),
+                        key=lambda x: (loss(x), x))
+        coarse_choice = next((z for z in coarse if native_feasible(z)), None)
+        prefix_ranked = sorted(pool, key=lambda x: (loss(x, 1), x))
+        prefix_choice = next(z for z in prefix_ranked if native_feasible(z))
         details = evaluator(chosen, differentiated=True, arm=arm)
         reports[arm] = {
             "selected_log2": chosen, "weights": (BASE_WEIGHTS * np.exp2(chosen)).tolist(),
             "stage1_log2": anchor, "training_loss": loss(chosen), "training_stage1_loss": loss(anchor),
             "training_improvement_over_stage1": loss(anchor) - loss(chosen),
-            "coarse_mesh_choice_log2": min(coarse, key=lambda x: (loss(x), x)) if coarse else None,
+            "coarse_mesh_choice_log2": coarse_choice,
             "sampled_global_choice_log2": ranked[0], "mesh_component_leaders_log2": component_leaders,
             "mesh_basin_leaders": [{"log2": z, "loss": loss(z)} for z in basin_leaders],
             "prefix_choice_among_arm_candidate_pool_log2": prefix_choice,
             "local_runs": [{**run, "admissible_loss": loss(z), "nominal": gate(z)} for z, run in refined],
             "tighter_run": {**tighter[1], "admissible_loss": loss(tighter[0]), "nominal": gate(tighter[0])},
-            "tolerance_displacement_log2": float(np.linalg.norm(np.subtract(tighter[0], first_best))),
+            "tolerance_displacement_log2": _log2_displacement(tighter[0], first_best),
             "tolerance_loss_difference": loss(tighter[0]) - loss(first_best),
-            "nominal": details.nominal.gate, **_positions(details.nominal, chosen),
+            "nominal": details.nominal.gate, **_positions(details.nominal, chosen, gate),
             "loss_gradient_log2": details.metrics(arm, COUNTS[0])[-1, 1:].tolist(),
             "seconds": time.perf_counter() - started,
             "evaluations": {key: value - before[key] for key, value in evaluator.calls.items()},
         }
     for i, arm in enumerate(stage1.ARMS):
-        reports[arm]["landscape"] = {
+        row = reports[arm]
+        row["landscape"] = {
             name: _landscape_diagnostics(mesh[:, :, i, j, 0, -1], feasible_mask, axes,
                 min(float(v[i, j, 0, -1]) for z, v in samples.items() if feasible(z)))
             for j, name in enumerate(stage1.RESPONSE_NAMES)
         }
+        row["resolution_flags"] = _resolution_flags(row)
     mesh_keys = set(mesh_points.values())
     return {
         "axes_log2": [axis.tolist() for axis in axes], "mesh_components": mesh.tolist(),
@@ -392,6 +461,7 @@ def score_frozen(evaluator: JointEvaluator, choices: dict, anchors: dict) -> dic
                                                        baseline.samples("empirical_windows")[:, -1, 0]),
             "window_law_joint_minus_window_selection": _comparison(target.samples("empirical_windows")[:, -1, 0],
                                                                   point(empirical).samples("empirical_windows")[:, -1, 0]),
-            "position": choices[arm]["position"], "active_nominal_gates": choices[arm]["active_nominal_gates"],
+            **{name: choices[arm][name] for name in ("position", "active_nominal_gates", "declared_box_edges",
+                                                    "nearby_nominal_failure_probes", "resolution_flags")},
         }
     return scored

@@ -10,6 +10,7 @@ import numpy as np
 from . import a2_budget_pilot as pilot, a2_budget_study as study
 from . import a2_rate_design as rate, planner_parameter_selection as a2
 from .artifact_registry import require
+from .reference_planner import ReferencePlannerConfig
 
 REVISION = "a2-continuous-rate-v2"
 SCOPE = "development_training_contexts_simulated_draws"
@@ -73,6 +74,21 @@ def _probes():
 def frozen_evaluator(draws: dict[str, np.ndarray], speeds: np.ndarray,
                      contexts: list[dict], tracking_anchor: list[float]) -> Callable[[float], RatePoint]:
     """Reuse the a2 rollout and nominal gates for any positive rate in the bracket."""
+    native = native_config_evaluator(draws, speeds, contexts, tracking_anchor)
+
+    @lru_cache(maxsize=None)
+    def evaluate(log_weight: float) -> RatePoint:
+        require(math.isfinite(log_weight) and LOW <= log_weight <= HIGH,
+                "continuous_rate_outside_declared_range")
+        return native(replace(a2.BASE, weight_curvature_rate=2.0 ** log_weight))
+
+    return evaluate
+
+
+def native_config_evaluator(
+    draws: dict[str, np.ndarray], speeds: np.ndarray, contexts: list[dict], tracking_anchor: list[float],
+) -> Callable[[ReferencePlannerConfig], RatePoint]:
+    """Score the fixed a2 draw bank with the native rollout at a given configuration."""
     sizes = [1] + [PROTOCOL["draws"]] * (len(ARMS) - 1)
     require(tuple(draws) == ARMS and all(
         values.shape == (count, len(speeds), 21) and np.isfinite(values).all()
@@ -101,11 +117,7 @@ def frozen_evaluator(draws: dict[str, np.ndarray], speeds: np.ndarray,
         end = hi
     require(end == len(speeds), "continuous_rate_context_coverage")
 
-    @lru_cache(maxsize=None)
-    def evaluate(log_weight: float) -> RatePoint:
-        require(math.isfinite(log_weight) and LOW <= log_weight <= HIGH,
-                "continuous_rate_outside_declared_range")
-        config = replace(a2.BASE, weight_curvature_rate=2.0 ** log_weight)
+    def evaluate(config: ReferencePlannerConfig) -> RatePoint:
         macro = np.zeros((2, len(joined), len(a2.COMPONENTS)))
         nominal = []
         context_peaks = []

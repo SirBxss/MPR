@@ -21,6 +21,7 @@ STAGE1_TREE = "1c7655183133d57d59713f716b91d1a3b9d0448c"
 STAGE1_RUNTIME = "72d3b0ad3621b94920c66c15b26fda2d5fb9e646469ab9b2b07728a6f805b628"
 SLICE = "stage1_slice.private.json"
 GRADIENT = "gradient_check.private.json"
+NATIVE_PARITY = "selected_native_parity.private.json"
 LANDSCAPE = "joint_landscape.private.json"
 EVALUATION = "joint_independent_draw_evaluation.private.json"
 FROZEN = "a2_joint_weight_landscape_frozen"
@@ -128,14 +129,24 @@ def select(*, stage1_directory, stage1_landscape_sha256, selection_zip, selectio
         phase = "gradient_verification"
         print("Stage 1 replay and joint slice passed. Checking objective and constraint gradients.", flush=True)
         anchors = joint.stage1_choices(points)
-        write(output / GRADIENT, joint.verify_gradients(evaluator, anchors))
+        gradients = joint.verify_gradients(evaluator, anchors)
+        phase = "gradient_probe_native_parity"
+        native = rate.native_config_evaluator(*evaluator_args)
+        probes = (row["log2"] for row in gradients["checks"])
+        gradients["native_rollout_parity"] = joint.verify_native_points(evaluator, native, probes)
+        write(output / GRADIENT, gradients)
         phase = "joint_landscape_search"
-        print("Gradients passed. Mapping the log-weight box and refining feasible policies.", flush=True)
+        print("Gradients and native probe parity passed. Mapping the joint landscape.", flush=True)
         landscape = joint.search(evaluator, anchors)
+        phase = "selected_native_parity"
+        print("Checking all selected coordinates against the native rollout before sealing.", flush=True)
+        selected = (row["selected_log2"] for row in landscape["choices"].values())
+        write(output / NATIVE_PARITY, joint.verify_native_points(evaluator, native, selected))
         guarded._recheck(args, inputs.identity["source"], inputs.watched)
         report = {"status": FROZEN, "identity": inputs.identity, "protocol": joint.PROTOCOL, "scope": joint.SCOPE,
                   "stage1_slice_sha256": original.sha(output / SLICE),
                   "gradient_sha256": original.sha(output / GRADIENT),
+                  "selected_native_parity_sha256": original.sha(output / NATIVE_PARITY),
                   "training_contexts": len(training.contexts), "training_frames": len(training.conditions),
                   "sampling": receipts, "empirical_window_replay": exposure, "held_archive_opened": False,
                   "independent_draws_generated": False, "landscape": landscape, **timings,
@@ -159,7 +170,12 @@ def _evaluation_seals(inputs: Inputs, choice_sha256: str, stage1_evaluation_sha2
     slice_proof = _read_pinned(inputs.output / SLICE, sealed["stage1_slice_sha256"], inputs.watched)
     gradients = _read_pinned(inputs.output / GRADIENT, sealed["gradient_sha256"], inputs.watched)
     require(slice_proof["passed"] is True and slice_proof["exact_native_search_replay"] is True
-            and gradients["passed"] is True, "joint_presearch_checks_required")
+            and gradients["passed"] is True and gradients["native_rollout_parity"]["passed"] is True,
+            "joint_presearch_checks_required")
+    parity = _read_pinned(inputs.output / NATIVE_PARITY, sealed["selected_native_parity_sha256"], inputs.watched)
+    checked = {tuple(row["log2"]) for row in parity["checks"] if row["feasible"] is True}
+    chosen = {tuple(row["selected_log2"]) for row in sealed["landscape"]["choices"].values()}
+    require(parity["passed"] is True and checked == chosen, "joint_selected_native_parity_required")
     # This file is first opened after the joint selection seal and its prerequisites pass.
     stage1 = _read_pinned(inputs.stage1_directory / prior.EVALUATION, stage1_evaluation_sha256, inputs.watched)
     equal(stage1["identity"], inputs.stage1["identity"], "joint_stage1_evaluation_identity_changed")

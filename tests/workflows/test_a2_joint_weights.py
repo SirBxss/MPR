@@ -108,13 +108,26 @@ class JointEvidenceTests(unittest.TestCase):
         selected = workflow.select(**self.args)
         self.assertEqual(selected["status"], workflow.FROZEN)
         self.assertFalse(selected["independent_draws_generated"])
+        output = self.args["output"]
+        gradients, _ = original.pinned_json(output / workflow.GRADIENT, selected["gradient_sha256"])
+        self.assertEqual({tuple(row["log2"]) for row in gradients["checks"]},
+                         {tuple(row["log2"]) for row in gradients["native_rollout_parity"]["checks"]})
+        proof_path = output / workflow.NATIVE_PARITY
+        proof, raw = original.pinned_json(proof_path, selected["selected_native_parity_sha256"])
+        self.assertEqual({tuple(row["selected_log2"]) for row in selected["landscape"]["choices"].values()},
+                         {tuple(row["log2"]) for row in proof["checks"] if row["feasible"]})
         self.assertEqual(set(self.open_calls), {row.outing_id for row in (*self.archives.calibration, self.archives.audit_outing)})
         self.assertNotIn(self.archives.outer_held, self.open_calls)
         self.open_calls.clear()
         with patch.object(workflow, "_bank", wraps=workflow._bank) as sample_bank:
             with self.assertRaisesRegex(RegistryError, "input_digest_mismatch"):
                 workflow.evaluate(**self.args, choice_sha256="0" * 64, stage1_evaluation_sha256="1" * 64)
+            choice_sha256 = original.sha(output / workflow.LANDSCAPE)
+            proof_path.write_bytes(raw + b"\n")
+            with self.assertRaisesRegex(RegistryError, "input_digest_mismatch"):
+                workflow.evaluate(**self.args, choice_sha256=choice_sha256, stage1_evaluation_sha256="1" * 64)
             sample_bank.assert_not_called()
+        proof_path.write_bytes(raw)
         self.assertFalse(self.open_calls)
         fresh, receipts = self._rate_bank(rate.EVALUATION_SEED)
         path = self.stage1 / prior.EVALUATION
@@ -122,7 +135,7 @@ class JointEvidenceTests(unittest.TestCase):
                      "choice_sha256": self.args["stage1_landscape_sha256"], "held_archive_opened": False,
                      "uncertainty_unit": "monte_carlo_draw", "sampling": receipts,
                      "comparisons": rate.evaluate_frozen(self.landscape, fresh)})
-        report = workflow.evaluate(**self.args, choice_sha256=original.sha(self.args["output"] / workflow.LANDSCAPE),
+        report = workflow.evaluate(**self.args, choice_sha256=choice_sha256,
                                    stage1_evaluation_sha256=original.sha(path))
         self.assertEqual(report["status"], workflow.COMPLETE)
         self.assertTrue(report["stage1_native_evaluation_exact_replay"])

@@ -73,6 +73,24 @@ class JointDynamicsTests(unittest.TestCase):
         with self.assertRaisesRegex(RegistryError, "joint_stage1_slice_loss_changed"):
             joint.verify_stage1_slice(evaluation, reference)
 
+    def test_native_check_rejects_an_off_slice_draw_error(self):
+        inputs = synthetic_panel()
+        evaluator, native = JointEvaluator(*inputs), rate.native_config_evaluator(*inputs)
+        z = (-2.05, 2.8)
+        proof = joint.verify_native_points(evaluator, native, [z, z])
+        self.assertTrue(proof["passed"])
+        self.assertEqual(len(proof["checks"]), 1)
+        self.assertLess(proof["checks"][0]["max_draw_component_error"], 1e-10)
+
+        def altered(config):
+            expected = native(config)
+            expected.draw_scores["empirical"][0, 0, 0] += .001
+            expected.draw_scores["empirical"][0, 1, 0] -= .001
+            return expected
+
+        with self.assertRaisesRegex(RegistryError, "joint_native_rollout_loss_changed"):
+            joint.verify_native_points(evaluator, altered, [z])
+
 
 class KnownLandscape:
     """One smooth constrained optimum per arm plus an exactly flat diagnostic."""
@@ -129,6 +147,7 @@ class JointSearchTests(unittest.TestCase):
             self.assertAlmostEqual(actual_a, expected_a, delta=5e-5)
             self.assertAlmostEqual(actual_b, 1 + .25 * actual_a, delta=1e-5)
             self.assertEqual(row["active_nominal_gates"], ["outing_tracking"])
+            self.assertTrue(row["nearby_nominal_failure_probes"])
             self.assertGreaterEqual(len(row["local_runs"]), 2)
             self.assertAlmostEqual(row["landscape"]["total"]["max_abs_mixed_loss_difference"], .25)
         comparisons = joint.score_frozen(points, selected, baseline)
@@ -141,7 +160,20 @@ class JointSearchTests(unittest.TestCase):
         result = joint._landscape_diagnostics(np.full((4, 4), 2.), feasible, axes, 2.)
         self.assertEqual(result["flat_adjacent_edges"], 24)
         self.assertEqual(result["near_best_components"][0]["count"], 16)
+        self.assertEqual(result["near_best_span_log2"], [3., 3.])
         self.assertEqual(result["max_abs_mixed_loss_difference"], 0.)
+
+    def test_resolution_flags_use_declared_per_axis_limits(self):
+        row = dict(selected_log2=(0., 0.), coarse_mesh_choice_log2=(.5, .5),
+                   prefix_choice_among_arm_candidate_pool_log2=(0., -.501),
+                   tolerance_displacement_log2=2 * rate.LOG_RESOLUTION,
+                   landscape={"total": {"near_best_span_log2": [1., 1.01]}})
+        self.assertEqual(joint._resolution_flags(row),
+                         ["draw_prefix_unresolved", "solver_tolerance_sensitive", "wide_near_best_region"])
+        row["coarse_mesh_choice_log2"] = None
+        row["landscape"]["total"]["near_best_span_log2"] = None
+        self.assertIn("coarse_scan_unresolved", joint._resolution_flags(row))
+        self.assertIn("near_best_region_unresolved_on_mesh", joint._resolution_flags(row))
 
     def test_refinement_adds_newly_active_peak_row(self):
         class ChangingPeak(KnownLandscape):

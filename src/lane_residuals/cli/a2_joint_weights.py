@@ -32,9 +32,12 @@ def main(argv: list[str] | None = None) -> int:
               "sampled feasible components", len(landscape["feasible_components"]),
               "refined feasible transitions", len(landscape["observed_feasible_transitions"]))
         for arm, row in landscape["choices"].items():
+            nearby = sorted({reason for point in row["nearby_nominal_failure_probes"] for reason in point["failures"]})
             print(arm, "weights", row["weights"], "position", row["position"],
                   "active nominal gates", row["active_nominal_gates"],
-                  "selection improvement over Stage 1", row["training_improvement_over_stage1"])
+                  "nearby nominal failures", nearby, "box edges", row["declared_box_edges"],
+                  "resolution flags", row["resolution_flags"],
+                  "in-sample selection gain over Stage 1", row["training_improvement_over_stage1"])
     else:
         for arm, row in report["comparisons"].items():
             own = row["own_law_joint_minus_stage1"]

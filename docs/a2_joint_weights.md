@@ -96,7 +96,9 @@ and [Molloy et al., 2022, Chapter 3](https://doi.org/10.1007/978-3-030-93317-3_3
    The set includes the default, two off-slice points and all distinct
    Stage 1 selected points. The step
    is \(10^{-5}\), absolute tolerance \(10^{-8}\) and relative tolerance
-   \(5\times10^{-5}\). These tolerances control the gradient check only.
+   \(5\times10^{-5}\). At the same points compare the individual draw
+   components, nominal margins and gate decisions with the native NumPy
+   rollout using the Stage 1 slice tolerances.
 3. Map the declared box at 0.25-octave resolution and add 64 seeded scrambled
    Sobol points. Keep all losses and nominal gates, including the failing
    cells. Bisect each sampled mesh edge with a gate transition to a
@@ -112,16 +114,21 @@ and [Molloy et al., 2022, Chapter 3](https://doi.org/10.1007/978-3-030-93317-3_3
    improves the stopping criterion without changing the optimum. Substitute
    the Riccati solution and use exact objective and nonlinear inequality
    derivatives in the two-dimensional outer problem. The peak working set
-   adds violating rows as needed and every proposal is checked against the
-   complete native gates. If necessary, bisect the segment to an admissible
-   start and retain the passing side. Repeat refinement of the best observed
-   proposal at a tighter solver tolerance. Record both trajectories,
-   active gates, margins, box edges, displacements and evaluation times.
+   adds violating rows as needed. If a local proposal fails the complete
+   smooth-path gate, bisect the segment to its feasible start and retain
+   the passing side. Recheck candidate feasibility with the native rollout
+   when selecting from the pool. Repeat refinement of the best observed
+   proposal at a tighter solver tolerance. Record both trajectories, nominal
+   margins, active gates and box edges. Report nearby smooth-path gate failures
+   from the eight neighboring points within \(2\times10^{-5}\) octaves, clipped
+   to the declared box. Compare every selected coordinate against the native
+   draw-level scores and nominal gates before sealing.
    This is a finite search and local constrained refinement. See the
    [SciPy SLSQP](https://docs.scipy.org/doc/scipy/reference/optimize.minimize-slsqp.html)
    and [CasADi](https://web.casadi.org/docs/) documentation.
-5. After freezing the joint choices, reproduce the Stage 1 independent bank
-   and comparison exactly. Score the frozen Stage 2 and Stage 1 policies with
+5. After freezing the joint choices and verifying their native parity receipt,
+   reproduce the Stage 1 independent bank and comparison exactly. Score the
+   frozen Stage 2 and Stage 1 policies with
    that bank using matched draws within each law. Compare all policies on
    the common window sampler, including directly against its selected
    policy. The 2% band is a descriptive benchmark. A mean plus or minus
@@ -129,6 +136,28 @@ and [Molloy et al., 2022, Chapter 3](https://doi.org/10.1007/978-3-030-93317-3_3
    panel and sampler. Exact window replay and training-fold membership
    continue to limit generalization. These outputs do not establish
    equivalence across outings, data efficiency, or vehicle performance.
+
+## Reading the diagnostics
+
+| Diagnostic flag | Declared rule |
+| --- | --- |
+| `coarse_scan_unresolved` | The 0.5-octave mesh supplies no feasible choice or its choice differs from the selected point by more than 0.5 octave on either axis. |
+| `draw_prefix_unresolved` | The 32-draw choice among the feasible saved candidates differs by more than 0.5 octave on either axis. |
+| `solver_tolerance_sensitive` | Tightening the local solver tolerance moves the top refinement by more than \(10^{-5}\) octave on either axis. Read its loss change alongside the movement. |
+| `wide_near_best_region` | The feasible mesh points within 2% of the best observed primary loss span more than one octave on either axis. |
+| `near_best_region_unresolved_on_mesh` | The sampled feasible mesh contains no point inside that 2% band. |
+
+A box edge indicates a bracket-limited result. Report named box edges, active
+nominal gates and nearby failures for each arm. The gain on the selection bank
+is an in-sample diagnostic because the Stage 1 policy is an admissible fallback.
+Read gains on the independent draws with their paired Monte Carlo standard
+errors. The common empirical-window comparison is a development diagnostic
+and can replay the context's own window. Its use of the training panel limits
+inference to this setting.
+
+The frozen-reader CI job installs and imports the pinned CasADi and SciPy
+solvers before running the suite. Run the focused owner checks with these
+solvers before processing archived inputs.
 
 The seal records source and solver versions, previous pins, both draw
 prefixes, timings and finite-resolution diagnostics. Failed receipts and

@@ -1,6 +1,6 @@
 # MPR agent instructions
 
-## Current 8 December 2026 joint-weight benchmark
+## Current 9 December 2026 joint-weight benchmark
 
 PR #70 merged after reproducing the accepted rate and effort grids. The
 owner sealed the Stage 1 rate landscape and its fresh-draw comparison.
@@ -8,8 +8,10 @@ Read the [joint-weight protocol](docs/a2_joint_weights.md) before consuming
 those receipts. Reproduce the full native rate slice and verify both
 derivatives before optimizing curvature effort and change on the frozen
 training panel. Use a separate run and preserve every previous receipt.
-Keep the held outing unopened. Independent review and exact-head CI
-precede the archived training-context run. Follow-up budgets, additional
+Keep the held outing unopened. Check the joint scores against the native
+rollout at the gradient probes and the selected weights. Independent review,
+exact-head CI with real solver coverage and the owner solver checks precede
+the archived training-context run. Follow-up budgets, additional
 model fits and claims on independent outings require their own protocol.
 
 ## Historical 28 November 2026 repeated steering-rate budget support

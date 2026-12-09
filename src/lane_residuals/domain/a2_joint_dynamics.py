@@ -8,12 +8,19 @@ import numpy as np
 from . import a2_budget_pilot as pilot, a2_continuous_rate as stage1
 from . import a2_rate_design as rate, planner_parameter_selection as a2
 from .artifact_registry import require
+from .reference_planner import ReferencePlannerConfig
 from .spatial_planner_response import STATIONS_M
 
 BASE_WEIGHTS = np.array([a2.BASE.weight_curvature, a2.BASE.weight_curvature_rate])
 BOUNDS = ((float(np.log2(min(a2.SCALES))), float(np.log2(max(a2.SCALES)))),
           (stage1.LOW - stage1.DEFAULT, stage1.HIGH - stage1.DEFAULT))
 GATE_EPSILON = 1e-12
+
+
+def native_config(z: tuple[float, float]) -> ReferencePlannerConfig:
+    """Convert joint log2 coordinates to the corresponding native configuration."""
+    effort, change = BASE_WEIGHTS * np.exp2(z)
+    return replace(a2.BASE, weight_curvature=float(effort), weight_curvature_rate=float(change))
 
 
 @lru_cache(maxsize=1)
@@ -136,10 +143,11 @@ def _rollout(layout: RolloutLayout, maps: np.ndarray, starts: np.ndarray, *,
             if forces is None:
                 jerks.append(jerk[layout.valid[:, step]])
         previous = acceleration
-        distance = speed * layout.intervals[:, step, None, None]
+        advance = (step + 1 < layout.length)[:, None, None]
+        distance = speed * layout.intervals[:, step, None, None] * advance
         state[:, :, 0] += distance * state[:, :, 1]
         state[:, :, 1] += distance * command
-        state[:, :, 2] = command
+        state[:, :, 2] = np.where(advance, command, state[:, :, 2])
     lengths = np.stack([layout.length - 1, layout.length, layout.length - 1], axis=1)
     return components / lengths[:, None, :, None], accelerations, jerks
 
@@ -248,8 +256,7 @@ class JointEvaluator:
 
     def native_gate(self, z: tuple[float, float]) -> list[str]:
         """Check candidate feasibility using the original numerical rollout."""
-        effort, change = BASE_WEIGHTS * np.exp2(z)
-        config = replace(a2.BASE, weight_curvature=float(effort), weight_curvature_rate=float(change))
+        config = native_config(z)
         lengths = self.nominal_layout.length
         velocities = self.nominal_layout.speed
         intervals = self.nominal_layout.intervals
