@@ -1,5 +1,16 @@
 # MPR agent instructions
 
+## Current 10 December 2026 matched calibration budgets
+
+PR #71 is merged and Stage 2 selection and independent simulation receipts
+are sealed. Keep Stage 2 frozen. The [matched-budget protocol](docs/a2_matched_budget_validation.md)
+compares one-state AR with intact windows across all declared calibration
+compositions. It freezes the common catalogue and selected policies before
+accessing observed residuals from the accepted prospective final roster.
+Keep the original development and audit outings out of independent scoring.
+Any missing blind archive handoff is a data dependency. The temporal shuffle
+and boundary slice use development inputs after the primary choices freeze.
+
 ## Current 9 December 2026 joint-weight benchmark
 
 PR #70 merged after reproducing the accepted rate and effort grids. The
