@@ -15,6 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+joint-optimization = ["casadi>=3.7,<4", "scipy>=1.15,<2"]
 test = [
     "tomli>=2.0; python_version < '3.11'",
 ]
