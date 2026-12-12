@@ -3,6 +3,7 @@
 from dataclasses import replace
 from functools import lru_cache
 import hashlib
+from itertools import count
 from pathlib import Path
 import time
 
@@ -22,6 +23,7 @@ PLAN = "matched_budget_plan.private.json"
 CHOICES = "matched_budget_choices.private.json"
 EVALUATION = "matched_budget_observed.private.json"
 EVALUATION_CLAIM = "observed_evaluation_claim.private.json"
+AFTER_CLAIM_FAILURE = "observed_evaluation_failure_after_claim.private.json"
 DIAGNOSTICS = "temporal_and_boundary_diagnostics.private.json"
 FROZEN = "a2_matched_budget_choices_frozen"
 COMPLETE = "a2_matched_budget_observed_evaluation_complete"
@@ -61,11 +63,17 @@ def _queries(inputs, accepted, watched):
     return panel, covariates, conditions, offsets
 
 
-def _plan(panel, catalogue, scorer, inputs, identity):
+def _roster_summary(outing_ids) -> dict:
+    ids = sorted(outing_ids)
+    return {"outing_ids": ids, "reporting_mode": "inferential" if len(ids) >= policy.MINIMUM_INFERENCE_OUTINGS else "descriptive"}
+
+
+def _plan(panel, catalogue, scorer, inputs, identity, roster):
     return {"protocol": policy.PROTOCOL, "identity": identity,
             "labelled_calibration_outings": [s.outing_id for s in inputs.calibration],
             "development_query_outings": sorted(set(s.outing for s in panel.contexts)),
             "excluded_prior_outer_outing": inputs.outer_held,
+            "held_roster": _roster_summary(roster),
             "parent_context_count": len(panel.contexts) + len(panel.support["rejected_contexts"]),
             "rejected_contexts": panel.support["rejected_contexts"],
             "contexts": [seq.record() for seq in panel.contexts],
@@ -97,6 +105,9 @@ def _arms(blocks, members, panel, conditions, offsets, fit_path):
     try:
         ar, fit = guarded._fit_panel([blocks[oid] for oid in members], conditions, offsets, fit_path)
         records["one_state_ar"] = {**fit, "status": "sampled" if ar is not None else "fit_not_converged"}
+        if ar is not None and not np.isfinite(ar).all():
+            records["one_state_ar"].update(status="fit_or_sampling_failed", reason_private="nonfinite_ar_samples")
+            ar = None
     except (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError) as error:
         ar = None
         records["one_state_ar"] = {"status": "fit_or_sampling_failed", "error_type": type(error).__name__,
@@ -117,8 +128,7 @@ def _packed_contexts(panel, offsets):
 def _native_calibration_parity(trials, banks, contexts, speeds, anchor, catalogue):
     weights = policy._macro_weights([s.outing for s in contexts])
     maximum = 0.
-    count = 0
-    prefix_count = 0
+    checked = []
     for trial in trials:
         for arm, choice in trial["choices"].items():
             if choice["status"] != "selected":
@@ -139,23 +149,27 @@ def _native_calibration_parity(trials, banks, contexts, speeds, anchor, catalogu
                 require(not policy.native_nominal(contexts, speeds, config, anchor)["failures"],
                         "matched_budget_native_calibration_nominal_gate")
                 maximum = max(maximum, float(np.max(np.abs(actual - expected))))
-            count += 1
-            prefix_count += int(prefix != selected)
-    return {"passed": True, "choices_checked": count, "additional_distinct_prefix_choices_checked": prefix_count,
+            checked.append([trial["subset_index"], arm, selected, prefix])
+    return {"passed": True, "choices_checked": len(checked), "checked_choices": sorted(checked),
+            "additional_distinct_prefix_choices_checked": sum(row[2] != row[3] for row in checked),
             "maximum_loss_absolute_error": maximum}
 
 
-def select(*, pins: dict, **args) -> dict:
+def select(*, held_cohort: Path | None = None, pins: dict, **args) -> dict:
     inputs, output, verified, watched = _setup(args, pins)
+    lock = held_cohort if held_cohort is not None else verified.held_cohort_path
     output.mkdir(mode=0o700, exist_ok=False)
-    phase = "metadata_and_policy_catalogue"
+    phase = "outcome_blind_roster"
     start = time.perf_counter()
     try:
+        cohort_pin = verified.identity["held_cohort_sha256"]
+        roster = evidence.held_roster(lock, cohort_pin, verified, watched)
+        phase = "metadata_and_policy_catalogue"
         panel, _, conditions, offsets = _queries(inputs, verified.accepted, watched)
         packed = _packed_contexts(panel, offsets)
         scorer = policy.CalibrationScorer(panel, conditions, offsets)
         catalogue = policy.feasible_catalogue(scorer.gate)
-        plan = _plan(panel, catalogue, scorer, inputs, verified.identity)
+        plan = _plan(panel, catalogue, scorer, inputs, verified.identity, roster)
         write(output / PLAN, plan)
         print(f"Frozen catalogue of {len(catalogue)} proposed feasible policies on {len(packed)} common development contexts.", flush=True)
         phase = "matched_calibration_fits"
@@ -209,6 +223,10 @@ def _frozen(inputs, output, verified, choice_sha256, watched):
     equal(plan["protocol"], policy.PROTOCOL, "matched_budget_plan_protocol")
     equal(plan["identity"], verified.identity, "matched_budget_plan_identity")
     require(plan["held_outcomes_opened"] is False, "matched_budget_plan_outcome_access")
+    declared = plan["held_roster"]
+    ids = declared["outing_ids"]
+    require(type(ids) is list and bool(ids) and all(type(oid) is str for oid in ids)
+            and len(ids) == len(set(ids)) and declared == _roster_summary(ids), "matched_budget_frozen_roster")
     members = policy.memberships([s.outing_id for s in inputs.calibration])
     catalogue = [tuple(row) for row in plan["catalogue"]]
     require(len(catalogue) >= 2 and list(sorted(set(catalogue))) == catalogue
@@ -216,7 +234,7 @@ def _frozen(inputs, output, verified, choice_sha256, watched):
             "matched_budget_frozen_policy_catalogue")
     trials = sealed["trials"]
     require(len(trials) == len(members), "matched_budget_trial_coverage")
-    selected_count = 0
+    checked = []
     picked = {}
     for index, (row, group) in enumerate(zip(trials, members), start=1):
         require(row["subset_index"] == index and tuple(row["calibration_outings"]) == group and row["budget"] == len(group)
@@ -224,16 +242,32 @@ def _frozen(inputs, output, verified, choice_sha256, watched):
                 "matched_budget_trial_identity")
         for arm, choice in row["choices"].items():
             if choice["status"] == "selected":
-                candidate = choice["candidate"]
-                require(type(candidate) is int and 0 <= candidate < len(catalogue)
+                candidate, prefix = choice["candidate"], choice["prefix_candidate"]
+                require(all(type(i) is int and 0 <= i < len(catalogue) for i in (candidate, prefix))
+                        and choice["prefix_agrees"] is (candidate == prefix)
                         and tuple(choice["coordinates"]) == catalogue[candidate], "matched_budget_frozen_policy_identity")
                 picked[candidate] = catalogue[candidate]
-                selected_count += 1
+                checked.append([index, arm, candidate, prefix])
             else:
                 require(arm == "one_state_ar" and choice["status"] in {"fit_not_converged", "fit_or_sampling_failed"},
                         "matched_budget_frozen_fit_failure_state")
-    require(selected_count == sealed["native_choice_parity"]["choices_checked"], "matched_budget_native_seal_coverage")
+    native = sealed["native_choice_parity"]
+    require(len(checked) == native["choices_checked"] and sorted(checked) == native["checked_choices"]
+            and sum(row[2] != row[3] for row in checked) == native["additional_distinct_prefix_choices_checked"],
+            "matched_budget_native_seal_coverage")
     return sealed, plan, picked
+
+
+def _record_evaluation_failure(output: Path, claimed: bool, record: dict) -> None:
+    if claimed:
+        write(output / AFTER_CLAIM_FAILURE, record)
+        return
+    for attempt in count(1):
+        try:
+            write(output / f"observed_evaluation_failure_before_claim_{attempt:03d}.private.json", record)
+            return
+        except FileExistsError:
+            continue
 
 
 def evaluate(*, choice_sha256: str, held_manifest: Path, held_manifest_sha256: str, held_cohort: Path | None,
@@ -242,16 +276,20 @@ def evaluate(*, choice_sha256: str, held_manifest: Path, held_manifest_sha256: s
     for name in (EVALUATION, EVALUATION_CLAIM):
         if (output / name).exists() or (output / name).is_symlink():
             raise FileExistsError(output / name)
-    sealed, _, picked = _frozen(inputs, output, verified, choice_sha256, watched)
+    sealed, plan, picked = _frozen(inputs, output, verified, choice_sha256, watched)
     phase = "outcome_blind_roster_and_archive_metadata"
+    claimed = False
     started = time.perf_counter()
     try:
         lock = held_cohort if held_cohort is not None else verified.held_cohort_path
-        holdings = evidence.held_archives(lock, held_manifest, held_manifest_sha256, verified, output, watched)
+        holdings, exposure = evidence.held_archives(lock, held_manifest, held_manifest_sha256, verified, output, watched)
+        equal(_roster_summary(row.spec.outing_id for row in holdings), plan["held_roster"], "matched_budget_evaluation_roster")
         guarded._recheck(args, verified.identity["source"], watched)
+        phase = "exclusive_evaluation_claim"
         write(output / EVALUATION_CLAIM, {"choice_sha256": choice_sha256, "held_manifest_sha256": held_manifest_sha256,
                                          "held_cohort_sha256": verified.identity["held_cohort_sha256"],
-                                         "held_outings": len(holdings)})
+                                         "held_outings": len(holdings), "exposure_registry": exposure})
+        claimed = True
         phase = "observed_residual_scoring"
         rows, evidence_by_outing = {}, {}
         for held in holdings:
@@ -268,15 +306,16 @@ def evaluate(*, choice_sha256: str, held_manifest: Path, held_manifest_sha256: s
         guarded._recheck(args, verified.identity["source"], watched)
         report = {"status": COMPLETE, "protocol": policy.PROTOCOL, "choice_sha256": choice_sha256,
                   "held_manifest_sha256": held_manifest_sha256, "identity": verified.identity,
+                  "exposure_registry": exposure,
                   "scope": "observed_residuals_on_independently_locked_physical_outings",
                   "scores_by_outing_and_candidate": rows, "held_evidence": evidence_by_outing,
                   "comparisons": contrasts, "seconds": time.perf_counter() - started}
         write(output / EVALUATION, report)
         return report
     except Exception as error:
-        failure_path = output / "observed_evaluation_failure.private.json"
-        if not (failure_path.exists() or failure_path.is_symlink()):
-            write(failure_path, {"phase": phase, "error_type": type(error).__name__, "message": str(error)})
+        _record_evaluation_failure(output, claimed, {
+            "phase": phase, "error_type": type(error).__name__, "message": str(error),
+            "choice_sha256": choice_sha256, "held_manifest_sha256": held_manifest_sha256})
         raise
 
 
@@ -288,6 +327,8 @@ def inspect_held(*, pins: dict, held_cohort: Path | None, **args) -> dict:
     guarded._recheck(args, verified.identity["source"], watched)
     return {"status": "a2_matched_budget_held_roster_verified", "held_outings": len(roster),
             "cohort_sha256": verified.identity["held_cohort_sha256"],
+            "experiment_registry_sha256": verified.experiment_registry_sha256,
+            "reporting_mode": _roster_summary(roster)["reporting_mode"],
             "minimum_outings_for_inference": policy.MINIMUM_INFERENCE_OUTINGS}
 
 

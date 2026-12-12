@@ -20,7 +20,7 @@ def main(argv: list[str] | None = None) -> int:
         for name in ("expected-tree", "expected-runtime", "archive-set-sha256", "experiment-sha256", *pin_digests):
             cmd.add_argument("--" + name, required=True)
         cmd.add_argument("--held-cohort-sha256")
-        if phase in ("inspect-held", "evaluate"):
+        if phase in ("inspect-held", "select", "evaluate"):
             cmd.add_argument("--held-cohort", type=Path)
         if phase in ("evaluate", "diagnose"):
             cmd.add_argument("--choice-sha256", required=True)
@@ -38,6 +38,8 @@ def main(argv: list[str] | None = None) -> int:
     if phase == "inspect-held":
         print("Locked held outings", report["held_outings"], "inference minimum", report["minimum_outings_for_inference"])
         print("Held cohort SHA-256", report["cohort_sha256"])
+        print("Reporting mode", report["reporting_mode"])
+        print("Original experiment registry SHA-256", report["experiment_registry_sha256"])
     elif phase == "select":
         print("Completed subsets", len(report["trials"]), "native-checked choices", report["native_choice_parity"]["choices_checked"])
         for size in report["protocol"]["budget_sizes"]:
@@ -51,10 +53,12 @@ def main(argv: list[str] | None = None) -> int:
         print("Catalogue scoring seconds", round(report["catalogue_scoring_seconds"], 2))
     elif phase == "evaluate":
         print("Held outings", report["comparisons"]["outings"])
+        print("Checked exposure registry SHA-256", report["exposure_registry"]["checked_registry_sha256"])
         for size, summary in report["comparisons"]["budgets"].items():
             print("Budget", size, "relative data efficiency supported", summary["relative_data_efficiency_supported"])
             for arm, result in summary["methods"].items():
-                print(arm, result.get("mean_relative_difference"), result.get("interval"), result["decision"])
+                print(arm, result.get("mean_relative_difference"), result.get("interval"), result["decision"],
+                      "non-inferiority met", result["non_inferior"])
     else:
         gaps = report["result"]["frame_empirical_policy_minus_window_policy"]
         print("Frame-policy minus window-policy loss on intact development windows", gaps["empirical_windows"])

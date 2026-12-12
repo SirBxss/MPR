@@ -38,7 +38,7 @@ class WorkflowTests(unittest.TestCase):
         self.output = self.root / "output"
         self.args = self.fixture.arguments(self.output)
         self.development_raw = "a" * 64
-        index_path = self.fixture.checkpoint / "registry.json"
+        index_path = self.index_path = self.fixture.checkpoint / "registry.json"
         index = _read(index_path)
         index["records"] = [{"raw_sha256": self.development_raw, "permanent_development_reservation": True,
                              "complete_publication_observed": True, "linked_development_exclusion": True,
@@ -130,15 +130,28 @@ class WorkflowTests(unittest.TestCase):
         self.manifest = folder / "held.private.json"
         write(self.manifest, {"revision": evidence.HELD_REVISION, "cohort_sha256": original.sha(self.lock),
                               "target": original.PROTOCOL["target"], "attestations": dict.fromkeys(evidence.ATTESTATIONS, True),
-                              "outings": archives})
+                              "registry_descendants": [], "outings": archives})
         self.args["pins"]["held_cohort_sha256"] = original.sha(self.lock)
+
+    def _descendant(self, name, parent, **changes):
+        path = self.root / name / "registry.json"
+        path.parent.mkdir()
+        write(path, {**_read(parent), "parent_registry_sha256": original.sha(parent), **changes})
+        return path
+
+    @staticmethod
+    def _checkpoints(*paths):
+        return [{"path": str(path), "sha256": original.sha(path)} for path in paths]
 
     def test_select_then_sealed_evaluation_and_optional_diagnostics(self):
         with patch.object(reader, "open_accepted_outing", wraps=reader.open_accepted_outing) as opened:
-            result = workflow.select(**self.args)
+            result = workflow.select(held_cohort=self.lock, **self.args)
         self.assertEqual(result["status"], workflow.FROZEN)
         self.assertEqual(len(result["trials"]), 16)
         self.assertTrue(result["native_choice_parity"]["passed"])
+        self.assertEqual(len(result["native_choice_parity"]["checked_choices"]), result["native_choice_parity"]["choices_checked"])
+        plan = _read(self.output / workflow.PLAN)
+        self.assertEqual(plan["held_roster"], {"outing_ids": [f"unused_{i}" for i in range(1, 6)], "reporting_mode": "inferential"})
         labelled = {call.args[0].outing_id for call in opened.call_args_list if call.kwargs["labels"]}
         self.assertEqual(labelled, set(self.fixture.outings[1:-1]))
         self.assertNotIn(self.fixture.outings[0], {call.args[0].outing_id for call in opened.call_args_list})
@@ -156,11 +169,17 @@ class WorkflowTests(unittest.TestCase):
                                   held_manifest_sha256=original.sha(incomplete), **self.args)
             opened.assert_not_called()
             self.assertFalse((self.output / workflow.EVALUATION_CLAIM).exists())
-            evaluated = workflow.evaluate(choice_sha256=choice_sha, held_cohort=self.lock, held_manifest=self.manifest,
-                                          held_manifest_sha256=original.sha(self.manifest), **self.args)
+            current = self._descendant("reviewed_current", self.index_path)
+            updated = self.manifest.with_name("with-exposure-history.json")
+            write(updated, {**manifest, "registry_descendants": self._checkpoints(current)})
+            evaluated = workflow.evaluate(choice_sha256=choice_sha, held_cohort=self.lock, held_manifest=updated,
+                                          held_manifest_sha256=original.sha(updated), **self.args)
             self.assertEqual({call.args[0].outing_id for call in opened.call_args_list}, {f"unused_{i}" for i in range(1, 6)})
         self.assertEqual(evaluated["status"], workflow.COMPLETE)
         self.assertEqual(evaluated["comparisons"]["outings"], 5)
+        self.assertEqual(evaluated["exposure_registry"]["experiment_registry_sha256"], original.sha(self.index_path))
+        self.assertEqual(evaluated["exposure_registry"]["checked_registry_sha256"], original.sha(current))
+        self.assertEqual(_read(self.output / workflow.EVALUATION_CLAIM)["exposure_registry"], evaluated["exposure_registry"])
         self.assertEqual(original.sha(self.output / workflow.CHOICES), choice_sha)
         with self.assertRaises(FileExistsError):
             workflow.evaluate(choice_sha256=choice_sha, held_cohort=self.lock, held_manifest=self.manifest,
@@ -170,6 +189,49 @@ class WorkflowTests(unittest.TestCase):
         self.assertFalse(diagnostic["held_outcomes_opened"])
         self.assertEqual(len(diagnostic["result"]["focused_boundary_slice"]), 5)
         self.assertFalse(any(call.args[0].outing_id.startswith("unused_") for call in opened.call_args_list))
+
+        failure_run = self.root / "failed_evaluation"
+        failure_run.mkdir()
+        for name in (workflow.PLAN, workflow.CHOICES):
+            write(failure_run / name, (self.output / name).read_bytes())
+        arguments = {**self.args, "output": failure_run, "choice_sha256": choice_sha, "held_cohort": self.lock}
+        with patch.object(reader, "open_accepted_outing", wraps=reader.open_accepted_outing) as opened:
+            for attempt in range(1, 3):
+                with self.assertRaisesRegex(RegistryError, "held_archive_exact_coverage"):
+                    workflow.evaluate(held_manifest=incomplete, held_manifest_sha256=original.sha(incomplete), **arguments)
+                item = _read(failure_run / f"observed_evaluation_failure_before_claim_{attempt:03d}.private.json")
+                self.assertEqual(item["phase"], "outcome_blind_roster_and_archive_metadata")
+            opened.assert_not_called()
+            self.assertFalse((failure_run / workflow.EVALUATION_CLAIM).exists())
+            entry = manifest["outings"][0]
+            row_path = self.manifest.parent / entry["row_manifest_path"]
+            rows = _read(row_path)
+            rows["candidate_index"][0] += 1
+            write(row_path.with_name("broken-rows.json"), rows)
+            entry["row_manifest_path"] = "broken-rows.json"
+            entry["row_manifest_sha256"] = original.sha(row_path.with_name("broken-rows.json"))
+            broken = self.manifest.with_name("broken-handoff.json")
+            write(broken, manifest)
+            with self.assertRaisesRegex(RegistryError, "budget_labelled_archive_binding"):
+                workflow.evaluate(held_manifest=broken, held_manifest_sha256=original.sha(broken), **arguments)
+            self.assertEqual(opened.call_count, 1)
+            self.assertTrue((failure_run / workflow.EVALUATION_CLAIM).is_file())
+            failed = _read(failure_run / workflow.AFTER_CLAIM_FAILURE)
+            self.assertEqual(failed["phase"], "observed_residual_scoring")
+            self.assertEqual(failed["message"], "budget_labelled_archive_binding")
+            self.assertTrue((failure_run / "observed_evaluation_failure_before_claim_001.private.json").is_file())
+
+        tampered = self.root / "tampered_native_choices"
+        tampered.mkdir()
+        write(tampered / workflow.PLAN, (self.output / workflow.PLAN).read_bytes())
+        result["native_choice_parity"]["checked_choices"][0][1] = "unknown_arm"
+        write(tampered / workflow.CHOICES, result)
+        with patch.object(reader, "open_accepted_outing") as opened:
+            with self.assertRaisesRegex(RegistryError, "matched_budget_native_seal_coverage"):
+                workflow.evaluate(choice_sha256=original.sha(tampered / workflow.CHOICES), held_cohort=self.lock,
+                                  held_manifest=self.manifest, held_manifest_sha256=original.sha(self.manifest),
+                                  **{**self.args, "output": tampered})
+            opened.assert_not_called()
 
     def test_metadata_roster_rejects_relabelled_development_and_exposure(self):
         report = workflow.inspect_held(held_cohort=self.lock, **self.args)
@@ -181,7 +243,58 @@ class WorkflowTests(unittest.TestCase):
         with patch.object(reader, "open_accepted_outing") as opened:
             with self.assertRaisesRegex(RegistryError, "held_development_overlap"):
                 workflow.inspect_held(held_cohort=self.lock, **self.args)
+            with self.assertRaisesRegex(RegistryError, "held_development_overlap"):
+                workflow.select(held_cohort=self.lock, **self.args)
             opened.assert_not_called()
+        self.assertFalse((self.output / workflow.PLAN).exists())
+
+    def test_late_registry_exposure_and_history_verified_without_held_payloads(self):
+        _, _, verified, watched = workflow._setup(self.args, self.args["pins"])
+        base = _read(self.index_path)
+        manifest = _read(self.manifest)
+        first = self._descendant("new_registry", self.index_path)
+        second = self._descendant("following_registry", first)
+        raw, = _read(self.lock)["outings"][0]["raw_sha256"]
+        late = self._descendant("late_reservation", first,
+                                records=[*base["records"], {**base["records"][0], "raw_sha256": raw}])
+        bad = self._descendant("rewritten_history", first, events=base["events"][1:])
+        numeric_pin = manifest["outings"][0]["numeric_sha256"]
+        duplicate = self._descendant("late_publication", first,
+                                    events=[*base["events"], {"kind": "archive", "files": {"numeric/residuals.npz": numeric_pin}}])
+        cases = ((self._checkpoints(first, second), None),
+                 (self._checkpoints(second), "registry_descendant_history"),
+                 (self._checkpoints(first, bad), "registry_descendant_history"),
+                 (self._checkpoints(first, late), "held_development_overlap"),
+                 (self._checkpoints(first, duplicate), "held_numeric_identity"))
+        with patch.object(reader, "open_accepted_outing") as opened:
+            for index, (steps, error) in enumerate(cases):
+                with self.subTest(error=error):
+                    path = self.manifest.with_name(f"registry_case_{index}.json")
+                    write(path, {**manifest, "registry_descendants": steps})
+                    if error:
+                        with self.assertRaisesRegex(RegistryError, error):
+                            evidence.held_archives(self.lock, path, original.sha(path), verified, self.output, watched)
+                    else:
+                        archives, exposure = evidence.held_archives(self.lock, path, original.sha(path), verified, self.output, watched)
+                        self.assertEqual(len(archives), 5)
+                        self.assertEqual(exposure["checked_registry_sha256"], original.sha(second))
+            opened.assert_not_called()
+
+    def test_nonfinite_ar_draws_keep_the_empirical_arm_and_record_failure(self):
+        draws = np.zeros((64, 3, 21))
+
+        def windows(*args, exact_replay, **kwargs):
+            exact_replay.fill(False)
+            return draws
+
+        block = SimpleNamespace(y=np.zeros((3, 21)))
+        panel = SimpleNamespace(contexts=[None])
+        with patch.object(workflow.pilot, "empirical_profiles", side_effect=windows):
+            with patch.object(workflow.guarded, "_fit_panel", return_value=(np.full_like(draws, np.nan), {"fit_warnings": []})):
+                sampling, banks = workflow._arms({"a": block}, ["a"], panel, np.zeros((3, 6)), [0, 3], self.output)
+        self.assertEqual(set(banks), {"empirical_windows"})
+        self.assertEqual(sampling["one_state_ar"]["status"], "fit_or_sampling_failed")
+        self.assertEqual(sampling["one_state_ar"]["reason_private"], "nonfinite_ar_samples")
 
 
 if __name__ == "__main__":

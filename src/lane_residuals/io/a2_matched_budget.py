@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 
 from ..domain import a2_joint_weights as joint, generic_cohort as cohort, numeric_export as numeric
-from ..domain.artifact_registry import digest, keys, require
+from ..domain.artifact_registry import MAX_EVENTS, REVISION as REGISTRY_REVISION, digest, keys, require
 from . import a2_budget_pilot as reader, a2_continuous_rate as rate_io
 from . import artifact_registry as registry, development_experiment as original
 from .numeric_archive import reconstruct_sequences
@@ -15,14 +15,15 @@ from .recording_ingestion import file_state
 
 STAGE2_TREE = "2933149d0ed61eec1143b2171cb9a61713672336"
 STAGE2_RUNTIME = "29eb594b4901f9b8baefc30aac4e1c48f03c202dd1e6f250ff88adf097a80922"
-HELD_REVISION = "a2-independent-observed-handoff-v1"
+HELD_REVISION = "a2-independent-observed-handoff-v2"
 ATTESTATIONS = {
     "independent_physical_outings_and_reference_quality_reviewed",
     "held_roles_locked_before_outcome_access",
     "observed_labels_unseen_by_calibration_and_optimizer_development",
     "matching_sensor_edp_rlmb_h100_residual_definition_and_original_resets",
+    "registry_chain_complete_through_blind_handoff",
 }
-HELD_FIELDS = {"revision", "cohort_sha256", "target", "attestations", "outings"}
+HELD_FIELDS = {"revision", "cohort_sha256", "target", "attestations", "registry_descendants", "outings"}
 ARCHIVE_FIELDS = {"outing_id", "producer_receipt_sha256", "raw_sha256_by_recording", "numeric_path",
                   "numeric_sha256", "row_manifest_path", "row_manifest_sha256", "geometry_profile_count"}
 
@@ -40,9 +41,8 @@ class DevelopmentEvidence:
     stage2: dict
     identity: dict
     held_cohort_path: Path
-    blocked_raw: frozenset[str]
-    blocked_numeric: frozenset[str]
-    blocked_sessions: frozenset[str]
+    experiment_registry_sha256: str
+    experiment_registry: dict
 
 
 @dataclass(frozen=True)
@@ -87,19 +87,46 @@ def development_evidence(args, inputs, source, output, watched, *, selection_zip
     marker = pinned(folder / "experiment.json", inputs.experiment_sha256, watched)
     request = pinned(folder / "request.json", marker["request_sha256"], watched)
     latest = inputs.protected[1]
-    index = pinned(latest / "registry.json", marker["latest_registry_sha256"], watched)
-    development = [r for r in index["records"] if r["permanent_development_reservation"]
-                   or r["complete_publication_observed"] or r["linked_development_exclusion"]]
-    known_numeric = {event["files"]["numeric/residuals.npz"] for event in index["events"] if event["kind"] == "archive"}
-    known_sessions = {name for row in development for field in ("declared_physical_session_ids", "source_declared_physical_session_ids")
-                      for name in row[field]}
+    registry_pin = marker["latest_registry_sha256"]
+    index = pinned(latest / "registry.json", registry_pin, watched)
     lock_pin = digest(held_cohort_sha256 or request["expected_cohort_sha256"])
     identity.update(solver_versions=solver, stage2_landscape_sha256=stage2_sha256,
                     stage2_evaluation_sha256=stage2_evaluation_sha256, held_cohort_sha256=lock_pin)
     original_cohort = original.resolve(original.metadata_path(args["project"]), request["cohort_directory"]) / "cohort.json"
-    return DevelopmentEvidence(accepted, stage2, identity, original_cohort,
-                               frozenset(r["raw_sha256"] for r in development), frozenset(known_numeric),
-                               frozenset(known_sessions))
+    return DevelopmentEvidence(accepted, stage2, identity, original_cohort, registry_pin, index)
+
+
+def _reserved_raws(index: dict) -> set[str]:
+    return {row["raw_sha256"] for row in index["records"] if row["permanent_development_reservation"]
+            or row["complete_publication_observed"] or row["linked_development_exclusion"]}
+
+
+def _exposure_history(path: Path, descendants: list, evidence: DevelopmentEvidence,
+                      output: Path, watched: dict) -> tuple[set[str], set[str], dict]:
+    """Verify the custodian-pinned exposure snapshots without opening registry objects."""
+    require(type(descendants) is list and len(descendants) <= MAX_EVENTS, "matched_budget_registry_chain")
+    current = evidence.experiment_registry
+    pins = [evidence.experiment_registry_sha256]
+    blocked = _reserved_raws(current)
+    for step in descendants:
+        keys(step, {"path", "sha256"})
+        child_pin = digest(step["sha256"])
+        snapshot = original.resolve(path.parent, step["path"])
+        require(snapshot.name == "registry.json" and child_pin not in pins, "matched_budget_registry_checkpoint")
+        registry.separate_output(output, [snapshot.parent])
+        child = pinned(snapshot, child_pin, watched)
+        require(child["contract_revision"] == REGISTRY_REVISION and child["parent_registry_sha256"] == pins[-1]
+                and type(child["events"]) is list and len(child["events"]) <= MAX_EVENTS
+                and child["events"][:len(current["events"])] == current["events"]
+                and type(child["objects_sha256"]) is list
+                and set(current["objects_sha256"]) <= set(child["objects_sha256"]),
+                "matched_budget_registry_descendant_history")
+        blocked.update(_reserved_raws(child))
+        current = child
+        pins.append(child_pin)
+    known_numeric = {event["files"]["numeric/residuals.npz"] for event in current["events"] if event["kind"] == "archive"}
+    return blocked, known_numeric, {"experiment_registry_sha256": pins[0], "checked_registry_sha256": pins[-1],
+                                    "descendant_registry_sha256": pins[1:]}
 
 
 def held_roster(path: Path, sha256: str, evidence: DevelopmentEvidence, watched: dict) -> dict:
@@ -110,6 +137,7 @@ def held_roster(path: Path, sha256: str, evidence: DevelopmentEvidence, watched:
             "matched_budget_approved_prospective_cohort_required")
     held = [row for row in lock["outings"] if row["cohort_role"] == "final_test"]
     require(bool(held) and len(held) == lock["required_final_count"], "matched_budget_exact_final_roster")
+    blocked = _reserved_raws(evidence.experiment_registry)
     seen_raw, seen_sessions, seen_components = set(), set(), set()
     result = {}
     for row in sorted(held, key=lambda row: row["outing_id"]):
@@ -120,8 +148,7 @@ def held_roster(path: Path, sha256: str, evidence: DevelopmentEvidence, watched:
                 and type(session) is str and bool(session) and session not in seen_sessions
                 and row["technically_eligible"] is True and row["linked_development_exclusion"] is False
                 and bool(raws) and len(raws) == len(set(raws)) and bool(components), "matched_budget_final_role_identity")
-        require(not evidence.blocked_raw.intersection(raws) and session not in evidence.blocked_sessions,
-                "matched_budget_held_development_overlap")
+        require(not blocked.intersection(raws), "matched_budget_held_development_overlap")
         require(not seen_raw.intersection(raws) and not seen_components.intersection(components),
                 "matched_budget_held_outings_not_independent_units")
         seen_raw.update(raws)
@@ -156,7 +183,8 @@ def _validate_rows(rows: dict, groups: dict, entry: dict) -> None:
     equal(offsets, original_offsets, "matched_budget_held_sequence_resets")
 
 
-def held_archives(lock, manifest_path, manifest_sha256, evidence: DevelopmentEvidence, output, watched) -> tuple[HeldArchive, ...]:
+def held_archives(lock: Path, manifest_path: Path, manifest_sha256: str, evidence: DevelopmentEvidence,
+                  output: Path, watched: dict) -> tuple[tuple[HeldArchive, ...], dict]:
     """Check custody and row metadata for every locked outing before any label read."""
     path = original.metadata_path(manifest_path)
     lock = original.metadata_path(lock)
@@ -168,6 +196,8 @@ def held_archives(lock, manifest_path, manifest_sha256, evidence: DevelopmentEvi
     require(manifest["revision"] == HELD_REVISION and manifest["cohort_sha256"] == evidence.identity["held_cohort_sha256"]
             and manifest["target"] == original.PROTOCOL["target"]
             and all(value is True for value in manifest["attestations"].values()), "matched_budget_held_custody_required")
+    blocked, known_numeric, exposure = _exposure_history(path, manifest["registry_descendants"], evidence, output, watched)
+    require(not any(blocked.intersection(raws) for raws in roster.values()), "matched_budget_held_development_overlap")
     entries = manifest["outings"]
     require(type(entries) is list and len(entries) == len(roster), "matched_budget_held_archive_exact_coverage")
     archive_paths, numeric_hashes = set(), set()
@@ -183,7 +213,7 @@ def held_archives(lock, manifest_path, manifest_sha256, evidence: DevelopmentEvi
         archive = original.resolve(path.parent, entry["numeric_path"])
         rows_path = original.resolve(path.parent, entry["row_manifest_path"])
         registry.separate_output(output, [archive, rows_path])
-        require(numeric_pin not in numeric_hashes and numeric_pin not in evidence.blocked_numeric
+        require(numeric_pin not in numeric_hashes and numeric_pin not in known_numeric
                 and archive not in archive_paths and archive.is_file(), "matched_budget_held_numeric_identity")
         numeric_hashes.add(numeric_pin)
         archive_paths.add(archive)
@@ -192,4 +222,4 @@ def held_archives(lock, manifest_path, manifest_sha256, evidence: DevelopmentEvi
         spec = reader.Outing(oid, entry["producer_receipt_sha256"], archive, numeric_pin, entry["geometry_profile_count"], rows)
         result[oid] = HeldArchive(spec, frozenset(groups))
     require(set(result) == set(roster), "matched_budget_held_archive_exact_coverage")
-    return tuple(result[oid] for oid in sorted(result))
+    return tuple(result[oid] for oid in sorted(result)), exposure

@@ -61,9 +61,10 @@ for the repeated budget comparison.
 ## Independent evaluation and interval rule
 
 Use all `final_test` physical outings of the prospective cohort lock
-whose SHA-256 was bound before calibration selection. The original cohort
-lock is the default. Another independently accepted prospective lock may be
-bound before selection if it defines the evaluation population. Confirm
+whose SHA-256 was bound before calibration selection. Validate the roster
+and freeze its size and reporting mode before accessing calibration labels.
+The original cohort lock is the default. Another independently accepted
+prospective lock may be bound before selection if it defines the evaluation population. Confirm
 compatible observed SENSOR EDP versus RLMB H100 signed residuals, reference
 quality and independence from all development efforts. The accepted seven
 development archives, any development-reserved raw recordings and their
@@ -75,6 +76,19 @@ arrays in the existing numeric archive representation. It pins a producer
 receipt, NPZ bytes and conditioned row identities for each locked physical
 outing. A custodian attests that the observed outcomes stayed blind to this
 study and that the extraction matches the fixed reference and clock policy.
+The handoff pins the validated exposure-registry snapshots from the
+original experiment registry through the latest checkpoint. Before scoring,
+verify their contiguous parent pins, inherited event order and inherited
+object identifiers. Check raw development reservations, observed
+publications and linked exclusions across those snapshots, and compare
+the proposed NPZ hashes with registered archive events. Record the base and
+latest checked registry digests in the claim and result. This metadata pass
+uses the externally validated snapshot indexes. The custodian confirms the
+history is complete through handoff, the raw-to-archive mapping is correct
+and the outings are physically independent. Owner outing labels identify
+units within the cohort, while development overlap uses raw hashes and
+registry linkage flags.
+
 The development-only exporter has a permanent exposure rule. An archive
 produced under that rule is ineligible for this handoff. A separate reviewed
 custodian extraction is needed when compatible independent archives are
@@ -83,27 +97,36 @@ unavailable. The experiment operates on processed residual archives.
 The evaluation verifies the selection digest, source, catalogue, exact
 trial composition coverage, locked roles, archive identities and reset
 metadata before any outcome access. It records an exclusive evaluation
-claim before the first numeric read. Select up to 12 whole sequences per
+claim before opening any held NPZ, including for its digest and numeric
+metadata. Confirm packaging and support through custody before invoking
+scoring. Preserve each metadata failure in an indexed receipt and a scoring
+failure after the claim in its own receipt. A saved claim represents the
+single scoring attempt. Select up to 12 whole sequences per
 outing by the established source-order spread rule. Use the same retained
 sequences for every frozen policy. Keep every locked outing in the roster.
 Unsupported or missing evaluation data stop scoring. Compute observed
 recovery loss and separately check nominal gates on each outing, with
-its own declared nine-setting nominal tracking anchor. The evaluation
-preserves the held-out residuals for offline local recovery inference.
+its own declared nine-setting nominal tracking anchor. Record the
+per-sequence policy scores and archive digests.
 
 For each held outing, average the observed loss for a method and budget
 over its calibration compositions. Divide by the observed loss of the
 five-outing empirical-window policy on that same outing and subtract one.
 The estimand is the equal-outing mean of those fractional changes. Thus
 calibration compositions are averaged within outings and the uncertainty
-unit is the physical held outing. Report the composition contrasts and
-the same-budget AR-minus-window comparison as secondary diagnostics.
+unit is the physical held outing. The inference is conditional on the
+five fixed calibration outings, the development query panel and the
+frozen policy catalogue. It quantifies held-outing variation for this
+comparison. Report the composition contrasts and the same-budget
+AR-minus-window comparison as secondary diagnostics.
 
 The predeclared equivalence margin is ±2% relative to the full-budget
 window reference. Report a paired Student interval on outing-level relative
 differences. The four planned contrasts compare each method at budgets one
-and three with the five-outing window policy. The 5% family allocation
-gives 97.5% two-sided intervals for the interval-inclusion rules. Inference
+and three with the five-outing window policy. The four planned primary
+comparisons use one-sided 1.25% bounds from 97.5% two-sided intervals.
+This keeps the primary family error within 5%. The secondary directional
+labels reuse the same intervals. Inference
 uses the approximate independent-outing Student model. With fewer than
 five independent held outings the report remains descriptive, including
 the interval when at least two are available. Full-budget comparisons
@@ -114,12 +137,14 @@ spread of outing contrasts determines whether intervals are precise enough.
 Equivalence requires the whole interval inside the margin. A wholly lower
 interval demonstrates improvement beyond the margin under the declared
 model. Evidence favoring learned calibration efficiency at a smaller
-budget requires equivalence or improvement for AR, and an empirical-window
-interval entirely above the +2% margin at that same budget. Complete
-calibration fits and passing held nominal gates for all relevant choices
-and the reference are required. A missing fit remains in the denominator.
-Failure to demonstrate equivalence and evidence that a method falls short
-are distinct outcomes. This study evaluates local simulated recovery on
+budget requires both AR non-inferiority (upper bound below +2%) and a
+window interval whose lower bound exceeds +2% at that same budget. An AR
+interval crossing −2% can meet the target when its upper bound remains
+below +2%. Complete calibration fits and passing held nominal gates for all
+relevant choices and the reference are required. Report both the planned
+subset count and the completed count. With a missing fit, the numerical
+summary uses the completed subsets and the decision is incomplete.
+This study evaluates local simulated recovery on
 observed residuals and leaves physical driving performance and cross-stack
 transfer open.
 
@@ -146,6 +171,6 @@ interpretation for every law nor a claim about higher moments.
 
 The boundary check keeps the effort of the Stage 2 window policy fixed
 and tests the curvature-change floor at 0.5, 0.75, 1, 1.25 and 2 times
-the declared floor on development data. Report loss and nominal gates at
-each point. It is a local slice and does not expand the primary policy
-catalogue or use held outcomes.
+the declared floor on development data. The first two points extrapolate
+below the Stage 2 box. Report loss and nominal gates at each point. The
+screen runs on a separate development-only slice.

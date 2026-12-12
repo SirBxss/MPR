@@ -77,10 +77,36 @@ class MatchedBudgetTests(unittest.TestCase):
         trials[0]["choices"]["one_state_ar"] = {"status": "fit_not_converged"}
         partial = study.summarize(trials, outings)
         self.assertEqual(partial["budgets"]["1"]["methods"]["one_state_ar"]["decision"], "incomplete_fits")
+        self.assertFalse(partial["budgets"]["1"]["methods"]["one_state_ar"]["non_inferior"])
         self.assertFalse(partial["budgets"]["1"]["relative_data_efficiency_supported"])
         outings["0"][0]["nominal"]["failures"] = ["nominal_gate"]
         rejected = study.summarize(trials, outings)
         self.assertEqual(rejected["budgets"]["3"]["methods"]["one_state_ar"]["decision"], "nominal_gate_failed")
+        self.assertFalse(rejected["budgets"]["3"]["methods"]["one_state_ar"]["non_inferior"])
+
+    @unittest.skipUnless(SOLVERS, "requires the joint-optimization extra")
+    def test_efficiency_requires_non_inferiority_and_equal_budget_window_shortfall(self):
+        trials = [{"budget": len(subset), "choices": {
+            "one_state_ar": {"status": "selected", "candidate": 2},
+            "empirical_windows": {"status": "selected", "candidate": int(len(subset) != 5)},
+        }} for subset in study.memberships(list("abcde"))]
+        outings = {str(i): {index: {"observed": {"loss": loss}, "nominal": {"failures": []}}
+                            for index, loss in enumerate((100., 110., 97.8 + .1 * i))} for i in range(5)}
+        budget = study.summarize(trials, outings)["budgets"]["1"]
+        ar = budget["methods"]["one_state_ar"]
+        self.assertLess(ar["interval"][0], -study.MARGIN)
+        self.assertLess(-study.MARGIN, ar["interval"][1])
+        self.assertTrue(ar["non_inferior"])
+        self.assertTrue(budget["relative_data_efficiency_supported"])
+        for outcome in outings.values():
+            outcome[1]["observed"]["loss"] = 100.
+        self.assertFalse(study.summarize(trials, outings)["budgets"]["1"]["relative_data_efficiency_supported"])
+        for outcome in outings.values():
+            outcome[1]["observed"]["loss"] = 110.
+            outcome[2]["observed"]["loss"] = 102.1
+        missed = study.summarize(trials, outings)["budgets"]["1"]
+        self.assertFalse(missed["methods"]["one_state_ar"]["non_inferior"])
+        self.assertFalse(missed["relative_data_efficiency_supported"])
 
     def test_shuffle_preserves_frame_profiles_and_only_shifts_cross_covariance(self):
         rng = np.random.default_rng(41)

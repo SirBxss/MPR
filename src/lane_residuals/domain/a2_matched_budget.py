@@ -11,7 +11,7 @@ from . import a2_joint_weights as joint, planner_parameter_selection as a2
 from .a2_joint_dynamics import BOUNDS, RiccatiMap, _layout, _rollout, native_config
 from .artifact_registry import require
 
-REVISION = "a2-matched-budget-observed-v1"
+REVISION = "a2-matched-budget-observed-v2"
 ARMS = ("empirical_windows", "one_state_ar")
 BUDGETS = pilot.BUDGETS
 DRAWS = pilot.DRAWS
@@ -41,6 +41,7 @@ PROTOCOL = {
     "equivalence_margin": MARGIN, "family_alpha": FAMILY_ALPHA, "contrast_ci_level": CONFIDENCE,
     "minimum_outings_for_inference": MINIMUM_INFERENCE_OUTINGS,
     "confirmatory_budgets": list(CONFIRMATORY_BUDGETS),
+    "primary_efficiency_rule": "ar_upper_below_positive_margin_and_windows_lower_above_positive_margin",
     "failure_rule": "retain_failed_subsets_and_outings_no_claim_with_missing_pairs_or_failed_nominal_gates",
 }
 
@@ -233,14 +234,15 @@ def _paired_interval(relative: list[float]) -> dict:
     se = float(np.std(relative, ddof=1) / np.sqrt(n)) if n >= 2 else None
     radius = None if se is None else float(t.ppf((1 + CONFIDENCE) / 2, n - 1)) * se
     interval = None if radius is None else [mean - radius, mean + radius]
-    decision = "descriptive_few_outings"
+    decision, non_inferior = "descriptive_few_outings", False
     if n >= MINIMUM_INFERENCE_OUTINGS:
         low, high = interval
+        non_inferior = high < MARGIN
         decision = ("equivalent" if -MARGIN < low and high < MARGIN else
                     "better_beyond_margin" if high < -MARGIN else
                     "worse_beyond_margin" if low > MARGIN else "inconclusive")
     return {"mean_relative_difference": mean, "paired_outing_standard_error": se,
-            "interval": interval, "confidence": CONFIDENCE, "decision": decision}
+            "interval": interval, "confidence": CONFIDENCE, "decision": decision, "non_inferior": non_inferior}
 
 
 def summarize(trials: list[dict], outings: dict[str, dict]) -> dict:
@@ -271,11 +273,12 @@ def summarize(trials: list[dict], outings: dict[str, dict]) -> dict:
             passes = all(o["nominal_passes"] for o in outcomes)
             decision = ("incomplete_fits" if missing else "nominal_gate_failed" if not passes
                         else "descriptive_full_budget" if budget not in CONFIRMATORY_BUDGETS else stats["decision"])
-            methods[arm] = {**stats, "decision": decision, "expected_subsets": len(rows),
+            non_inferior = (not missing and passes and budget in CONFIRMATORY_BUDGETS and stats["non_inferior"])
+            methods[arm] = {**stats, "decision": decision, "non_inferior": non_inferior, "expected_subsets": len(rows),
                             "successful_subsets": len(successful), "outings": outcomes}
         # A failed equivalence test for windows is insufficient evidence of their shortfall.
         supported = (budget in CONFIRMATORY_BUDGETS
-                     and methods["one_state_ar"]["decision"] in ("equivalent", "better_beyond_margin")
+                     and methods["one_state_ar"]["non_inferior"]
                      and methods["empirical_windows"]["decision"] == "worse_beyond_margin")
         matched = {"scope": "secondary_descriptive_same_budget"}
         if all(methods[arm]["successful_subsets"] == len(rows) for arm in ARMS):
