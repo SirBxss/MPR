@@ -1,5 +1,14 @@
 # MPR agent instructions
 
+## Current held-out archive follow-up
+
+PR #72 is merged and the owner sealed the two-outing matched-budget run.
+Use [the blind archive protocol](docs/a2_blind_handoff.md) to prepare the
+exact locked `outing_010` and `outing_018` archives for its v2 handoff.
+Keep the reviewed evaluator checkout and `run_002` sealed. Separate
+archive custody from development use. Exact-head independent review, CI
+and custody approval of the metadata plan precede any raw capture.
+
 ## Current 12 December 2026 matched calibration budgets
 
 PR #71 is merged and Stage 2 selection and independent simulation receipts
