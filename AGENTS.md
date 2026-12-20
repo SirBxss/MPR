@@ -1,5 +1,14 @@
 # MPR agent instructions
 
+## Current held-out archive follow-up
+
+Use [the blind archive protocol](docs/a2_blind_handoff.md) to prepare the
+locked final roster for the sealed matched-budget selection. Keep the
+reviewed evaluator checkout and selection evidence sealed. Private input
+pins, identities, paths and results belong in the private runner or owner
+receipts. Exact-head independent review, CI and a digest-pinned custodian
+record precede raw capture. Keep observed archives in evaluation custody.
+
 ## Current 12 December 2026 matched calibration budgets
 
 PR #71 is merged and Stage 2 selection and independent simulation receipts
