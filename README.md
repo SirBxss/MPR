@@ -1,6 +1,17 @@
 # Minimal Path-Residual Model (MPR)
 
-## Current 28 November 2026 repeated steering-rate budget support
+## Current held-out planner comparison
+
+The held comparison checks fixed Stage 1 rate-only and Stage 2 joint
+policies selected with intact empirical windows. The metadata plan freezes
+the comparison before either residual archive is opened. Both policies
+use the same held sequences, native loss and nominal gates.
+
+- [Held-out planner comparison](docs/a2_held_planner_comparison.md)
+- [Blind archive handoff](docs/a2_blind_handoff.md)
+- [Current project status](docs/current_status.md)
+
+## Historical 28 November 2026 repeated steering-rate budget support
 
 The steering-rate design is complete. The
 [common-support check](docs/a2_repeated_budget_support.md) tests whether

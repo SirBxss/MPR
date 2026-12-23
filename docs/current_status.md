@@ -1,6 +1,18 @@
 # Current project status
 
-## Current 8 December 2026 joint-weight benchmark
+## Current held-out planner comparison
+
+The matched-budget workflow and the blind archive producer are merged.
+The paired planner comparison reuses the custody handoff and the sealed
+development policies. Capture, the metadata plan and outcome scoring
+have separate receipts. The owner approves the plan digest after
+synthetic checks, independent review and CI.
+
+- [Held-out planner comparison](a2_held_planner_comparison.md)
+- [Blind archive handoff](a2_blind_handoff.md)
+- [Matched-budget validation](a2_matched_budget_validation.md)
+
+## Historical 8 December 2026 joint-weight benchmark
 
 The merged [Stage 1](a2_continuous_rate.md) replayed both discrete
 benchmarks and identified a shared active rate boundary among disturbance
@@ -8,8 +20,8 @@ samplers on the development training panel. The separate
 [joint-weight benchmark](a2_joint_weights.md) checks whether varying
 curvature effort as well as curvature change alters that result. Both
 stages share the matched scenarios, fixed a2 score and nominal gates.
-The joint candidate awaits source review, exact-head CI and archived-input
-execution. These stages estimate predicted development performance.
+PR #71 merged the joint benchmark. These stages estimate predicted
+development performance.
 
 ## Historical 28 November 2026 repeated steering-rate budget support
 

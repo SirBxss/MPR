@@ -1,6 +1,24 @@
 # MPR agent instructions
 
-## Current held-out archive follow-up
+## Implementation documentation
+
+Keep the root README, the affected runbook and this handoff in sync with
+each implementation. Record the current entry point, owner steps,
+verified status and next decision in those files and the delivery README.
+
+## Current held-out planner comparison
+
+Compare the sealed Stage 1 continuous rate-only and Stage 2 joint
+intact-window policies using the same final outing sequences and native
+a2 scorer. Preserve the earlier development and budget choices. Verify
+the custody and development evidence in a metadata plan, then require
+the approved plan digest before creating the shared evaluation claim.
+This comparison reports a descriptive per-outing paired loss and
+nominal gate result. Keep private pins and results with owner evidence.
+Exact-head independent review and CI precede the owner scoring run.
+[Held-out planner comparison](docs/a2_held_planner_comparison.md)
+
+## Prior held-out archive follow-up
 
 Use [the blind archive protocol](docs/a2_blind_handoff.md) to prepare the
 locked final roster for the sealed matched-budget selection. Keep the
