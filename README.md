@@ -1,19 +1,21 @@
 # Minimal Path-Residual Model (MPR)
 
-## Current held-out planner comparison
+## Current research step
 
-The held comparison checks fixed Stage 1 rate-only and Stage 2 joint
-policies selected with intact empirical windows. The metadata plan freezes
-the comparison before either residual archive is opened. Both policies
-use the same held sequences, native loss and nominal gates.
+We compare how lane-residual models select planner weights and how the
+quality of those choices changes with the number of labelled outings.
+Start with the [experiment register](docs/mpr_experiment_register.md)
+for the model inventory, coverage of earlier runs and next development
+checks. Keep the fixed a2 objective, nominal gates and discrete baselines.
 
-Run `run_comparison.sh plan` to verify the recorded custody approval and
-freeze the comparison. Review and CI on the exact source head precede
-`run_comparison.sh score` with the approved digest. Both held evaluators use
-the same single-use claim in the accepted study directory.
+The owner completed the held comparison of the frozen Stage 1 rate-only
+and Stage 2 joint policies selected with intact empirical windows. A
+separate development pilot compared whole-outing budgets for one-state AR
+and intact windows. The next step is to qualify the remaining models on
+the frozen development benchmark before the all-model budget comparison.
 
 - [Held-out planner comparison](docs/a2_held_planner_comparison.md)
-- [Blind archive handoff](docs/a2_blind_handoff.md)
+- [Matched-budget protocol](docs/a2_matched_budget_validation.md)
 - [Current project status](docs/current_status.md)
 
 ## Historical 28 November 2026 repeated steering-rate budget support

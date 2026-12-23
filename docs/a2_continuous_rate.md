@@ -1,5 +1,10 @@
 # Continuous curvature-change benchmark
 
+This sealed development benchmark uses the original six matched learned
+models, a zero-disturbance control and two empirical samplers. The
+[experiment register](mpr_experiment_register.md) tracks later coverage
+of the remaining variants and the separate observed comparison.
+
 ## Question
 
 On the frozen a2 local-recovery task, does continuous search over the

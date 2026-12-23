@@ -5,47 +5,56 @@
 Keep the root README, the affected runbook and this handoff in sync with
 each implementation. Record the current entry point, owner steps,
 verified status and next decision in those files and the delivery README.
+Update [the experiment register](docs/mpr_experiment_register.md) when a
+study is planned, run, corrected or interpreted. Update the private
+`MPR_planner_experiment_register.private.md` with the run evidence,
+including failed attempts, qualifications and the decision it supports.
 
-## Current held-out planner comparison
+## Model coverage for comparative experiments
 
-Compare the sealed Stage 1 continuous rate-only and Stage 2 joint
-intact-window policies using the same final outing sequences and native
-a2 scorer. Preserve the earlier development and budget choices. Verify
-the approved custody record against the capture plan and producer
-receipts. Require the approved comparison plan digest before creating
-the shared evaluation claim. Keep completed outing receipts if a run
-is interrupted.
-This comparison reports a descriptive per-outing paired loss and
-nominal gate result. Keep private pins and results with owner evidence.
-Exact-head independent review and CI precede the owner scoring run.
-[Held-out planner comparison](docs/a2_held_planner_comparison.md)
+Every comparative experiment includes the complete inventory of implemented
+models and baselines. Assign each model and variant an explicit result or
+readiness status. Use equivalent data, scenarios, objective, gates and
+selection and evaluation rules for the matched comparison. Record missing
+or failed arms with evidence and the action needed to resolve them.
+A study with unresolved arms remains an incomplete comparison. Preserve
+earlier sealed studies with their original coverage and carry their gaps
+forward. Distinguish shared deterministic checks and deliberate ablations
+from thesis-wide comparisons when describing the evidence.
 
-## Prior held-out archive follow-up
+The next step is to qualify the missing model variants on the frozen
+development benchmark, then prepare a matched whole-outing comparison.
+Preserve the Stage 1 and Stage 2 scans, solver, a2 objective and nominal
+gates. The existing budget result covers two methods. A new independent
+evaluation needs a fresh cohort lock and new frozen choices.
 
-Use [the blind archive protocol](docs/a2_blind_handoff.md) to prepare the
-locked final roster for the sealed matched-budget selection. Keep the
-reviewed evaluator checkout and selection evidence sealed. Private input
-pins, identities, paths and results belong in the private runner or owner
-receipts. Exact-head independent review, CI and a digest-pinned custodian
-record precede raw capture. Keep observed archives in evaluation custody.
+## Completed held-out planner comparison
 
-## Current 12 December 2026 matched calibration budgets
+PR #75 is merged and the owner completed the descriptive comparison of
+the sealed Stage 1 and Stage 2 intact-window policies. Preserve the
+approved plan, shared evaluation claim, final result and durable outing
+receipts. Keep the two scored outings in their recorded role. The claim
+covers one paired controller comparison using a common disturbance
+sampler. The [comparison runbook](docs/a2_held_planner_comparison.md)
+preserves the original protocol.
 
-PR #71 is merged and Stage 2 selection and independent simulation receipts
-are sealed. Keep Stage 2 frozen. The [matched-budget protocol](docs/a2_matched_budget_validation.md)
-compares one-state AR with intact windows across all declared calibration
-compositions. It freezes the common catalogue and selected policies before
-accessing observed residuals from the accepted prospective final roster.
-The PR #72 review revision validates that roster before fitting, tests AR
-non-inferiority and window shortfall at the fixed 2% margin, and checks the
-custodian's current exposure-registry chain before the exclusive evaluation
-claim. Use the reviewed revision and fresh selection seal after exact-head
-CI. Preserve previous selections and all failed attempts. The original
-development and audit outings remain outside independent scoring. A blind
-archive handoff is a data dependency. The optional diagnostics use
-development inputs after the primary choices freeze.
+## Completed held-out archive handoff
 
-## Current 9 December 2026 joint-weight benchmark
+The [blind archive protocol](docs/a2_blind_handoff.md) records how the
+locked roster was prepared. Keep the reviewed evaluator checkout and
+selection evidence sealed. Private input pins, identities, paths and
+results belong in the owner receipts. Keep observed archives in
+evaluation custody.
+
+## Historical 12 December 2026 matched calibration budgets
+
+The [matched-budget protocol](docs/a2_matched_budget_validation.md) and
+owner receipt preserve the sealed two-method selection over all declared
+calibration compositions. The shared held claim was used by PR #75.
+Preserve the selection and failed attempts. The optional diagnostics
+use development inputs and retain their own execution status.
+
+## Historical 9 December 2026 joint-weight benchmark
 
 PR #70 merged after reproducing the accepted rate and effort grids. The
 owner sealed the Stage 1 rate landscape and its fresh-draw comparison.

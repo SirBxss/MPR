@@ -1,28 +1,36 @@
 # Current project status
 
-## Current held-out planner comparison
+## Current model coverage and next comparison
 
-The matched-budget workflow and the blind archive producer are merged.
-The paired planner comparison reuses the custody handoff and the sealed
-development policies. Capture, the metadata plan and outcome scoring
-have separate receipts. The owner approves the plan digest after
-synthetic checks, independent review and CI. The paired comparison and
-matched-budget evaluator share the accepted study's single-use claim.
+The owner completed PR #75's held planner comparison using the approved
+plan and shared evaluation claim. It is descriptive for the scored
+outings and uses the same disturbance sampler for both tuning designs.
+The matched-budget selection over one-state AR and intact empirical
+windows remains a development pilot. Preserve the two results as
+separate evidence.
+
+The [experiment register](mpr_experiment_register.md) defines complete
+model coverage for new comparative work, identifies the missing model
+adapters and separates pending checks from completed claims. Qualify
+these variants against the sealed development benchmark. Keep the
+Stage 1 and Stage 2 weights, task and scorer frozen. Reserve a fresh
+independent cohort for the broader observed comparison.
 
 - [Held-out planner comparison](a2_held_planner_comparison.md)
 - [Blind archive handoff](a2_blind_handoff.md)
 - [Matched-budget validation](a2_matched_budget_validation.md)
 
-## Historical 8 December 2026 joint-weight benchmark
+## Completed continuous development benchmarks
 
 The merged [Stage 1](a2_continuous_rate.md) replayed both discrete
 benchmarks and identified a shared active rate boundary among disturbance
 samplers on the development training panel. The separate
-[joint-weight benchmark](a2_joint_weights.md) checks whether varying
-curvature effort as well as curvature change alters that result. Both
+[joint-weight benchmark](a2_joint_weights.md) varied curvature effort
+and change together and recorded several policy regimes and a shared
+nominal tracking constraint among disturbance-aware selections. Both
 stages share the matched scenarios, fixed a2 score and nominal gates.
-PR #71 merged the joint benchmark. These stages estimate predicted
-development performance.
+The owner sealed the landscapes and independent simulation evaluations.
+These stages estimate predicted performance on development scenarios.
 
 ## Historical 28 November 2026 repeated steering-rate budget support
 

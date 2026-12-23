@@ -15,6 +15,8 @@ disturbance, frame empirical, window empirical, unconditional and conditional
 Gaussian, stationary AR, one-state AR, and unconditional and conditional Flow
 Matching. The wider thesis comparison requires matched accepted checkpoints and
 support for the other candidate variants, including AIOHMM and frozen AR.
+Use the [experiment register](mpr_experiment_register.md) for admission
+status and preserve the sealed results as the matched development baseline.
 
 ## Two-level formulation
 

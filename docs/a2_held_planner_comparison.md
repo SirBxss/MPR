@@ -1,5 +1,11 @@
 # Held-out comparison of continuous rate-only and joint tuning
 
+The owner completed this comparison under PR #75. Its single shared
+evaluation claim, approved plan, result and outing receipts are part of
+the experiment record. The original execution steps below document that
+run. The [experiment register](mpr_experiment_register.md) tracks the
+separate model comparison and future cohort requirements.
+
 Compare the Stage 1 continuous rate-only and Stage 2 joint policies
 selected with intact empirical windows on the same development scenarios
 and disturbance draws. This paired test compares the frozen policies

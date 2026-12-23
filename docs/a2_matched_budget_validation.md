@@ -11,12 +11,15 @@ joint-weight regimes on development simulations. This comparison uses the
 archived Stage 2 geometry and a2 controller with physical outings reserved
 for independent observed evaluation.
 
-One-state AR is the first learned arm because the accepted repeated-budget
+One-state AR was the pilot's learned arm because the repeated-budget
 workflow can refit it from each whole-outing subset and because its Stage 2
 policy matched the intact-window policy on the shared simulation bank.
-This result will apply to the two prespecified calibration methods. The
-thesis-wide comparison still needs matched support and calibration-only
-refits for the remaining model families.
+The completed selection receipt covers the two prespecified methods.
+PR #75 used the study's shared holdout claim for its paired planner
+comparison. Treat this protocol as the record of the original pilot.
+The [experiment register](mpr_experiment_register.md) tracks the new
+all-model runs, which need matched calibration-only refits and a fresh
+independent cohort for observed validation.
 
 Every singleton, triplet and full subset of the original five calibration
 outings is included. This gives five, ten and one compositions. Both methods
