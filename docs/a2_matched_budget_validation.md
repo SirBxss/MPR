@@ -101,7 +101,11 @@ claim before opening any held NPZ, including for its digest and numeric
 metadata. Confirm packaging and support through custody before invoking
 scoring. Preserve each metadata failure in an indexed receipt and a scoring
 failure after the claim in its own receipt. A saved claim represents the
-single scoring attempt. Select up to 12 whole sequences per
+single scoring attempt. The held planner comparison uses that same claim
+in the original study directory. Choose the study before either scorer
+opens held residuals. [Held planner comparison](a2_held_planner_comparison.md)
+
+Select up to 12 whole sequences per
 outing by the established source-order spread rule. Use the same retained
 sequences for every frozen policy. Keep every locked outing in the roster.
 Unsupported or missing evaluation data stop scoring. Compute observed
