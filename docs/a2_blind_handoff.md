@@ -64,3 +64,8 @@ the evaluator. The reviewed evaluator checks the v2 handoff before its
 exclusive scoring claim. Keep the original selection and evaluator source
 pinned. Report approved aggregates and keep the traces, inputs and archive
 paths within their authorized environment.
+
+The held planner comparison verifies the capture claim, approved plan and
+recorded custody against the handoff receipts. It uses the same evaluation
+claim as the matched-budget scorer in the original study directory.
+[Held planner comparison](a2_held_planner_comparison.md)

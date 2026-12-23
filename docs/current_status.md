@@ -6,7 +6,8 @@ The matched-budget workflow and the blind archive producer are merged.
 The paired planner comparison reuses the custody handoff and the sealed
 development policies. Capture, the metadata plan and outcome scoring
 have separate receipts. The owner approves the plan digest after
-synthetic checks, independent review and CI.
+synthetic checks, independent review and CI. The paired comparison and
+matched-budget evaluator share the accepted study's single-use claim.
 
 - [Held-out planner comparison](a2_held_planner_comparison.md)
 - [Blind archive handoff](a2_blind_handoff.md)

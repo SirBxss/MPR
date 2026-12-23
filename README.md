@@ -7,6 +7,11 @@ policies selected with intact empirical windows. The metadata plan freezes
 the comparison before either residual archive is opened. Both policies
 use the same held sequences, native loss and nominal gates.
 
+Run `run_comparison.sh plan` to verify the recorded custody approval and
+freeze the comparison. Review and CI on the exact source head precede
+`run_comparison.sh score` with the approved digest. Both held evaluators use
+the same single-use claim in the accepted study directory.
+
 - [Held-out planner comparison](docs/a2_held_planner_comparison.md)
 - [Blind archive handoff](docs/a2_blind_handoff.md)
 - [Current project status](docs/current_status.md)

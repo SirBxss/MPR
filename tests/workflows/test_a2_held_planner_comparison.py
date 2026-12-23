@@ -13,9 +13,10 @@ import numpy as np
 from lane_residuals.domain import a2_joint_weights as joint, a2_matched_budget as policy, generic_cohort as cohort
 from lane_residuals.domain.a2_joint_dynamics import native_config
 from lane_residuals.domain.artifact_registry import RegistryError
+from lane_residuals.domain.recording_ingestion import RecordingIngestionError
 from lane_residuals.io import a2_budget_pilot as reader, a2_continuous_rate as rate_io
 from lane_residuals.io import a2_matched_budget as evidence, development_experiment as original
-from lane_residuals.workflows import a2_budget_pilot as guarded, a2_continuous_rate as rate
+from lane_residuals.workflows import a2_blind_handoff as blind, a2_budget_pilot as guarded, a2_continuous_rate as rate
 from lane_residuals.workflows import a2_held_planner_comparison as compare, a2_joint_weights as stage2, a2_matched_budget as budget
 from lane_residuals.workflows.locked_development_export import write
 from tests.domain.test_a2_matched_budget import SOLVERS
@@ -73,6 +74,7 @@ class HeldPlannerComparisonTests(unittest.TestCase):
         prior_identity.update(source=prior_source, stage2_landscape_sha256=pins["stage2_sha256"],
                               stage2_evaluation_sha256=pins["stage2_evaluation_sha256"], held_cohort_sha256=cohort_pin)
         choice_sha = self._budget_seal(prior_identity, fixture.outings[1:6])
+        self._capture_receipts(identity, choice_sha, cohort_pin)
         self.request = {"comparison_dir": self.output, "args": self.args, "pins": {**pins, "held_cohort_sha256": cohort_pin},
                         "choice_sha256": choice_sha, "held_manifest": self.held, "held_manifest_sha256": original.sha(self.held),
                         "stage1_sha256": self.stage1_sha}
@@ -112,6 +114,35 @@ class HeldPlannerComparisonTests(unittest.TestCase):
                          "target": original.PROTOCOL["target"], "attestations": dict.fromkeys(evidence.ATTESTATIONS, True),
                          "registry_descendants": [], "outings": archives})
         return manifest
+
+    def _capture_receipts(self, identity, choice_pin, cohort_pin):
+        manifest = read(self.held)
+        directory = self.held.parent
+        source = {**identity["source"], "consumer_git_tree": compare.CAPTURE_TREE,
+                  "consumer_runtime_source_sha256": compare.CAPTURE_RUNTIME}
+        claim = {"revision": blind.REVISION, "source": source, "choice_sha256": choice_pin, "cohort_sha256": cohort_pin,
+                 "checked_registry_sha256": original.sha(self.index)}
+        recordings = []
+        for entry in manifest["outings"]:
+            (recording_id, raw), = entry["raw_sha256_by_recording"].items()
+            recordings.append({"outing_id": entry["outing_id"], "recording_id": recording_id, "raw_sha256": raw,
+                               "predecessor_sha256": "d" * 64})
+        capture_plan = directory / blind.PLAN
+        write(capture_plan, {**claim, "experiment_sha256": self.args["experiment_sha256"], "registry_descendants": [],
+                             "recordings": recordings})
+        custody = directory / blind.CUSTODY_RECORD
+        write(custody, {"revision": blind.CUSTODY_REVISION, "approved_plan_sha256": original.sha(capture_plan),
+                        "attestations": manifest["attestations"], "custodian": {"name": "Synthetic", "role": "Observer"},
+                        "reviewed_at_utc": "2026-01-01T10:00:00Z", "evidence_references": ["synthetic evidence"],
+                        "custodian_is_also_developer": False})
+        claim.update(approved_plan_sha256=original.sha(capture_plan), custody_attestation_sha256=original.sha(custody))
+        write(directory / blind.CLAIM, claim)
+        for entry, recording in zip(manifest["outings"], recordings):
+            receipt = directory / entry["outing_id"] / "producer_receipt.private.json"
+            receipt.write_bytes(original.encoded({**read(receipt), **claim,
+                                                   "predecessor_sha256": recording["predecessor_sha256"]}))
+            entry["producer_receipt_sha256"] = original.sha(receipt)
+        self.held.write_bytes(original.encoded(manifest))
 
     def _stage2(self, root, identity, selection):
         directory = root / "stage2"
@@ -182,7 +213,10 @@ class HeldPlannerComparisonTests(unittest.TestCase):
         self.assertEqual(result["status"], compare.COMPLETE)
         self.assertEqual(read(self.output / compare.RESULT), result)
         self.assertEqual(read(self.claim)["approved_plan_sha256"], plan_pin)
-        for outing in result["outings"].values():
+        self.assertEqual(read(self.claim)["custody_attestation_sha256"], plan["capture_claim"]["custody_attestation_sha256"])
+        for oid, outing in result["outings"].items():
+            saved = read(self.output / compare.OUTING_RECEIPT.format(oid))
+            self.assertEqual(saved, {"outing_id": oid, "approved_plan_sha256": plan_pin, **outing})
             self.assertEqual(len(outing["selected_sequences"]), 12)
             for row in outing["policies"].values():
                 self.assertEqual([s["sequence_index"] for s in row["sequence_scores"]],
@@ -238,3 +272,49 @@ class HeldPlannerComparisonTests(unittest.TestCase):
             compare.score(approved_plan_sha256=original.sha(self.output / compare.PLAN), **self.request)
         opened.assert_not_called()
         self.assertEqual(read(self.claim)["protocol"], policy.PROTOCOL)
+
+    def test_unbound_custody_and_legacy_receipts_refuse_before_a_claim(self):
+        custody = self.held.parent / blind.CUSTODY_RECORD
+        approved = custody.read_bytes()
+        custody.write_bytes(original.encoded({**read(custody), "evidence_references": ["changed"]}))
+        with patch.object(reader, "open_accepted_outing") as opened:
+            with self.assertRaisesRegex(RegistryError, "experiment_input_digest_mismatch"):
+                compare.plan(**self.request)
+            custody.write_bytes(approved)
+            manifest = read(self.held)
+            entry = manifest["outings"][0]
+            receipt = self.held.parent / entry["outing_id"] / "producer_receipt.private.json"
+            original_receipt = read(receipt)
+            for key, changed in (("revision", "a2-blind-archive-production-v1"),
+                                 ("custody_attestation_sha256", "e" * 64), ("approved_plan_sha256", "e" * 64),
+                                 ("choice_sha256", "e" * 64), ("cohort_sha256", "e" * 64),
+                                 ("checked_registry_sha256", "e" * 64),
+                                 ("source", {**original_receipt["source"], "consumer_git_tree": "e" * 40})):
+                with self.subTest(key=key):
+                    receipt.write_bytes(original.encoded({**original_receipt, key: changed}))
+                    entry["producer_receipt_sha256"] = original.sha(receipt)
+                    self.held.write_bytes(original.encoded(manifest))
+                    with self.assertRaisesRegex(RecordingIngestionError, "producer_custody_binding"):
+                        compare.plan(**{**self.request, "held_manifest_sha256": original.sha(self.held)})
+            opened.assert_not_called()
+        self.assertFalse(self.claim.exists())
+
+    def test_keyboard_interrupt_retains_the_completed_outing_receipt(self):
+        compare.plan(**self.request)
+        plan_pin = original.sha(self.output / compare.PLAN)
+        native_reader = reader.open_accepted_outing
+
+        def interrupt_second(spec, *, labels):
+            if spec.outing_id == "synthetic_final_2":
+                first = read(self.output / compare.OUTING_RECEIPT.format("synthetic_final_1"))
+                self.assertEqual(first["approved_plan_sha256"], plan_pin)
+                raise KeyboardInterrupt
+            return native_reader(spec, labels=labels)
+
+        with patch.object(reader, "open_accepted_outing", side_effect=interrupt_second), self.assertRaises(KeyboardInterrupt):
+            compare.score(approved_plan_sha256=plan_pin, **self.request)
+        self.assertTrue(self.claim.is_file())
+        self.assertFalse((self.output / compare.RESULT).exists())
+        failure = read(self.output / budget.AFTER_CLAIM_FAILURE)
+        self.assertEqual(failure["error_type"], "KeyboardInterrupt")
+        self.assertEqual(list(failure["completed_outings"]), ["synthetic_final_1"])

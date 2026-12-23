@@ -8,11 +8,12 @@ from statistics import fmean
 
 from ..domain import a2_budget_pilot as pilot, a2_matched_budget as policy, planner_parameter_selection as a2
 from ..domain.a2_joint_dynamics import BOUNDS, native_config
-from ..domain.artifact_registry import require
+from ..domain.artifact_registry import keys, require
 from ..io import a2_budget_pilot as reader, a2_matched_budget as evidence, artifact_registry as registry
 from ..io import development_experiment as original
 from ..io.numeric_export_inputs import equal
 from ..io.recording_ingestion import file_state
+from . import a2_blind_handoff as blind
 from . import a2_budget_pilot as guarded, a2_joint_weights as joint, a2_matched_budget as budget
 from .a2_blind_handoff import CHOICES_TREE
 from .development_experiment import project_lock
@@ -24,6 +25,9 @@ RESULT = "held_planner_comparison_result.private.json"
 READY = "a2_held_planner_comparison_ready"
 COMPLETE = "a2_held_planner_comparison_complete"
 BUDGET_RUNTIME = "44c0dd02af0a5630bd93243d50195b4299340643e00f435b5efc1e723fed3d51"
+CAPTURE_TREE = "40bbe4e271b941fde814e24855454a9feeb121ea"
+CAPTURE_RUNTIME = "a94afcd0efd6faec82c89bec40e677101a19c9651ef8654e732e0eb4dae95b0a"
+OUTING_RECEIPT = "held_planner_comparison_outing_{}.private.json"
 ARM = "empirical_windows"
 POLICIES = ("stage1_rate", "stage2_joint")
 PROTOCOL = {
@@ -103,6 +107,36 @@ def _require_current_history(project: Path, latest: dict, watched: dict) -> None
         watched[path] = state
 
 
+def _capture_provenance(manifest_path: Path, manifest: dict, identity: dict, choice_sha256: str,
+                        exposure: dict, watched: dict) -> tuple[dict, dict]:
+    """Verify the reviewed exporter claim, its plan and the recorded approval."""
+    directory = manifest_path.parent
+    path = original.metadata_path(directory / blind.CLAIM)
+    watched[path] = file_state(path)
+    claim, _, _ = registry.read_json(path)
+    expected = {"revision": blind.REVISION, "choice_sha256": choice_sha256,
+                "cohort_sha256": identity["held_cohort_sha256"],
+                "checked_registry_sha256": exposure["checked_registry_sha256"]}
+    keys(claim, {*expected, "source", "approved_plan_sha256", "custody_attestation_sha256"})
+    equal({key: claim[key] for key in expected}, expected, "held_comparison_capture_claim_identity")
+    source = claim["source"]
+    require(source["consumer_git_tree"] == CAPTURE_TREE and source["consumer_runtime_source_sha256"] == CAPTURE_RUNTIME
+            and source["consumer_runtime_versions"] == identity["source"]["consumer_runtime_versions"],
+            "held_comparison_reviewed_capture_producer")
+    approved_plan = evidence.pinned(directory / blind.PLAN, claim["approved_plan_sha256"], watched)
+    expected_plan = {**expected, "source": source, "experiment_sha256": identity["original_experiment_sha256"],
+                     "registry_descendants": manifest["registry_descendants"]}
+    equal({key: approved_plan[key] for key in expected_plan}, expected_plan, "held_comparison_capture_plan_identity")
+    facts, _ = blind._approved_custody(directory / blind.CUSTODY_RECORD, claim["custody_attestation_sha256"],
+                                        claim["approved_plan_sha256"], watched)
+    equal(facts, manifest["attestations"], "held_comparison_capture_custody_attestations")
+    recordings = {row["outing_id"]: row for row in approved_plan["recordings"]}
+    require(len(recordings) == len(approved_plan["recordings"])
+            and set(recordings) == {row["outing_id"] for row in manifest["outings"]},
+            "held_comparison_capture_plan_roster")
+    return claim, recordings
+
+
 def _prepare(*, output: Path, choice_sha256: str, held_manifest: Path, held_manifest_sha256: str,
              stage1_sha256: str, pins: dict, args: dict) -> Prepared:
     for name in (budget.EVALUATION, budget.EVALUATION_CLAIM):
@@ -134,12 +168,18 @@ def _prepare(*, output: Path, choice_sha256: str, held_manifest: Path, held_mani
         latest = evidence.pinned(original.resolve(manifest_path.parent, checkpoint["path"]), checkpoint["sha256"], watched)
     _require_current_history(original.metadata_path(args["project"]), latest, watched)
 
+    capture_claim, recordings = _capture_provenance(manifest_path, manifest, verified.identity, choice_sha256, exposure, watched)
     support = {}
     for held in holdings:
         spec = held.spec
         entry = entries[spec.outing_id]
         receipt = evidence.pinned(manifest_path.parent / spec.outing_id / "producer_receipt.private.json",
                                   spec.archive_sha256, watched)
+        equal({key: receipt.get(key) for key in capture_claim}, capture_claim, "held_comparison_producer_custody_binding")
+        planned_raw = recordings[spec.outing_id]
+        equal(entry["raw_sha256_by_recording"], {planned_raw["recording_id"]: planned_raw["raw_sha256"]},
+              "held_comparison_capture_plan_raw_binding")
+        equal(receipt["predecessor_sha256"], planned_raw["predecessor_sha256"], "held_comparison_capture_predecessor")
         equal(receipt["archive"], {key: value for key, value in entry.items() if key != "producer_receipt_sha256"},
               "held_comparison_producer_archive_binding")
         eligible = receipt["eligible_sequences"]
@@ -154,7 +194,7 @@ def _prepare(*, output: Path, choice_sha256: str, held_manifest: Path, held_mani
     plan = {"status": READY, "protocol": PROTOCOL, "identity": verified.identity,
             "budget_choice_sha256": choice_sha256, "stage1_landscape_sha256": stage1_sha256,
             "held_manifest_sha256": held_manifest_sha256, "exposure_registry": exposure,
-            "policies": policies, "support": support, "held_outcomes_opened": False}
+            "capture_claim": capture_claim, "policies": policies, "support": support, "held_outcomes_opened": False}
     guarded._recheck(args, plan["identity"]["source"], watched)
     return Prepared(plan, holdings, watched)
 
@@ -199,6 +239,7 @@ def score(*, comparison_dir: Path, args: dict, pins: dict, approved_plan_sha256:
                    "budget_choice_sha256": approved["budget_choice_sha256"],
                    "held_manifest_sha256": approved["held_manifest_sha256"],
                    "held_cohort_sha256": approved["identity"]["held_cohort_sha256"],
+                   "custody_attestation_sha256": approved["capture_claim"]["custody_attestation_sha256"],
                    "exposure_registry": approved["exposure_registry"]})
             claimed = True
             phase = "paired_observed_scoring"
@@ -218,6 +259,9 @@ def score(*, comparison_dir: Path, args: dict, pins: dict, approved_plan_sha256:
                 rows[spec.outing_id] = {"eligible_sequences": len(eligible), "selected_sequences": [s.record() for s in contexts],
                                         "policies": losses, "joint_minus_rate_loss": joint_loss - rate,
                                         "joint_minus_rate_percent": 100 * (joint_loss - rate) / rate}
+                write(output / OUTING_RECEIPT.format(spec.outing_id),
+                      {"outing_id": spec.outing_id, "approved_plan_sha256": approved_plan_sha256,
+                       **rows[spec.outing_id]})
             guarded._recheck(args, approved["identity"]["source"], prepared.watched)
             report = {"status": COMPLETE, "scope": "descriptive_locked_outing_comparison", "protocol": PROTOCOL,
                       "approved_plan_sha256": approved_plan_sha256, "held_manifest_sha256": approved["held_manifest_sha256"],
@@ -227,7 +271,7 @@ def score(*, comparison_dir: Path, args: dict, pins: dict, approved_plan_sha256:
                                                     for p in row["policies"].values())}
             write(output / RESULT, report)
             return report
-    except Exception as error:
+    except (Exception, KeyboardInterrupt, SystemExit) as error:
         budget._record_evaluation_failure(output, claimed, {"phase": phase, "error_type": type(error).__name__,
                                                             "message": str(error), "completed_outings": rows,
                                                             "approved_plan_sha256": approved_plan_sha256})

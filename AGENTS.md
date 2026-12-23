@@ -11,8 +11,10 @@ verified status and next decision in those files and the delivery README.
 Compare the sealed Stage 1 continuous rate-only and Stage 2 joint
 intact-window policies using the same final outing sequences and native
 a2 scorer. Preserve the earlier development and budget choices. Verify
-the custody and development evidence in a metadata plan, then require
-the approved plan digest before creating the shared evaluation claim.
+the approved custody record against the capture plan and producer
+receipts. Require the approved comparison plan digest before creating
+the shared evaluation claim. Keep completed outing receipts if a run
+is interrupted.
 This comparison reports a descriptive per-outing paired loss and
 nominal gate result. Keep private pins and results with owner evidence.
 Exact-head independent review and CI precede the owner scoring run.

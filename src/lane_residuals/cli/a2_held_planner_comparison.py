@@ -32,6 +32,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in workflow.POLICIES:
         print(name, "frozen weights", result["policies"][name]["weights"])
     if phase == "plan":
+        print("Recorded capture approval verified")
         print("Locked held outings", len(result["support"]))
         for oid, row in result["support"].items():
             print(oid, "eligible sequences", row["eligible_sequences"])
@@ -45,6 +46,7 @@ def main(argv: list[str] | None = None) -> int:
                       "nominal gate failures", policy["nominal"]["failures"])
         print("Equal-outing mean joint minus rate percent",
               f"{result['equal_outing_mean_joint_minus_rate_percent']:.6g}")
+        print("A negative joint-minus-rate percentage indicates lower joint loss")
         print("All nominal gates pass", result["all_nominal_gates_pass"])
     return 0
 
