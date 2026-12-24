@@ -14,6 +14,9 @@ is a descriptive result for two outings, both now consumed as holdouts.
 A separate development pilot compared whole-outing budgets for one-state
 AR and intact windows. The next step is to qualify the remaining models
 on the frozen development benchmark before the all-model budget comparison.
+The [matched AR variant workflow](docs/matched_ar_variants.md) is the
+candidate for frozen-cap AR and two-state AIOHMM. Prepare the development
+plan, then approve its digest for the real fit after review and CI.
 Keep the original lock in place for development replay. A new independent
 observed study needs a reviewed cohort and registry amendment before
 locking a fresh cohort that excludes the scored recordings and their

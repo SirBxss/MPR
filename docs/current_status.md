@@ -21,6 +21,12 @@ lock in place for development replay. Review a new authorization before
 real fits. The broader observed comparison needs a reviewed cohort and
 registry amendment before building an independent holdout.
 
+The [matched AR variant workflow](matched_ar_variants.md) implements
+development-only qualification for frozen-cap AR and two-state AIOHMM
+on the seven original folds. It binds the accepted training transforms
+and retains the original six model states. Owner fit evidence is
+pending review and CI.
+
 - [Held-out planner comparison](a2_held_planner_comparison.md)
 - [Blind archive handoff](a2_blind_handoff.md)
 - [Matched-budget validation](a2_matched_budget_validation.md)

@@ -22,8 +22,12 @@ earlier sealed studies with their original coverage and carry their gaps
 forward. Distinguish shared deterministic checks and deliberate ablations
 from thesis-wide comparisons when describing the evidence.
 
-The next step is to qualify the missing model variants on the frozen
-development benchmark, then prepare a matched whole-outing comparison.
+Use the [matched AR variant workflow](docs/matched_ar_variants.md) to
+qualify frozen-cap AR and two-state AIOHMM on the frozen development
+folds. The fixed recipes reuse training transforms and select restarts
+on training likelihood. The free-running probe takes original
+development validation conditions and resets. Record every failed or
+nonconverged fold before planning the full-roster comparison.
 Preserve the Stage 1 and Stage 2 scans, solver, a2 objective and nominal
 gates. The existing budget result covers two methods. New real fits need
 a reviewed authorization that records the consumed outcomes and confirms
