@@ -25,8 +25,10 @@ from thesis-wide comparisons when describing the evidence.
 The next step is to qualify the missing model variants on the frozen
 development benchmark, then prepare a matched whole-outing comparison.
 Preserve the Stage 1 and Stage 2 scans, solver, a2 objective and nominal
-gates. The existing budget result covers two methods. A new independent
-evaluation needs a fresh cohort lock bound before calibration selection.
+gates. The existing budget result covers two methods. New real fits need
+a reviewed authorization that records the consumed outcomes and confirms
+their exclusion from fitting, configuration and selection. Preserve the
+historical fit authorizations with their original results.
 
 ## Completed held-out planner comparison
 
@@ -35,11 +37,14 @@ the sealed Stage 1 and Stage 2 intact-window policies. Preserve the
 approved plan, shared evaluation claim, final result and durable outing
 receipts. Both outings are consumed as holdouts. Exclude their
 recordings and linked physical sessions from all new independent
-evaluation cohorts and retire the original cohort lock from use.
-The claim is scoped to the original study directory. Record the
-exclusions in reviewed exposure history and verify them before locking
-another cohort. See the [experiment register](docs/mpr_experiment_register.md)
-and [comparison runbook](docs/a2_held_planner_comparison.md).
+evaluation cohorts. Keep the original lock unchanged at its recorded
+path for development replay. The claim is scoped to the original study
+directory. Keep the exposures in the private owner record. Development
+reservations or publications for these recordings would invalidate the
+legacy development loader. A reviewed cohort and registry amendment
+must precede a successor lock and new independent calibration selection.
+See the [experiment register](docs/mpr_experiment_register.md) and
+[comparison runbook](docs/a2_held_planner_comparison.md).
 
 ## Completed held-out archive handoff
 

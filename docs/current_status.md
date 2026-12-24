@@ -16,9 +16,10 @@ The [experiment register](mpr_experiment_register.md) defines complete
 model coverage for new comparative work, identifies the missing model
 adapters and separates pending checks from completed claims. Qualify
 these variants against the sealed development benchmark. Keep the
-Stage 1 and Stage 2 weights, task and scorer frozen. Reserve a fresh
-independent cohort for the broader observed comparison.
-Record and verify the prior-exposure exclusions before locking it.
+Stage 1 and Stage 2 weights, task and scorer frozen. Keep the original
+lock in place for development replay. Review a new authorization before
+real fits. The broader observed comparison needs a reviewed cohort and
+registry amendment before building an independent holdout.
 
 - [Held-out planner comparison](a2_held_planner_comparison.md)
 - [Blind archive handoff](a2_blind_handoff.md)

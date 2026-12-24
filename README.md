@@ -14,9 +14,10 @@ is a descriptive result for two outings, both now consumed as holdouts.
 A separate development pilot compared whole-outing budgets for one-state
 AR and intact windows. The next step is to qualify the remaining models
 on the frozen development benchmark before the all-model budget comparison.
-Any new independent observed evaluation needs a fresh cohort that excludes
-the scored recordings and their linked outings. Bind this cohort before
-calibration selection.
+Keep the original lock in place for development replay. A new independent
+observed study needs a reviewed cohort and registry amendment before
+locking a fresh cohort that excludes the scored recordings and their
+linked outings. Bind the new lock before calibration selection.
 
 - [Held-out planner comparison](docs/a2_held_planner_comparison.md)
 - [Matched-budget protocol](docs/a2_matched_budget_validation.md)

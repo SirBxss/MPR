@@ -2,9 +2,11 @@
 
 The owner completed this handoff. PR #75 used the shared evaluation claim
 and consumed both locked outings as holdouts. Preserve the sealed
-handoff and its receipts for audit. Any new independent evaluation
-requires a fresh prospective cohort excluding those recordings and their
-linked physical sessions. See the [eligibility requirements](mpr_experiment_register.md#eligibility-for-a-new-independent-evaluation).
+handoff and its receipts for audit. The original lock at its recorded
+path still defines the frozen development roles. A new independent
+evaluation needs the reviewed cohort and registry amendment and a fresh
+prospective cohort excluding those recordings and their linked physical
+sessions. See the [eligibility requirements](mpr_experiment_register.md#eligibility-for-a-new-independent-evaluation).
 
 The evaluation starts from a sealed selection and a prospective final
 roster. Use a separate reviewed source checkout to prepare its observed
@@ -65,11 +67,11 @@ development export entry point.
 
 ## Original evaluation
 
-The owner recorded the comparison purpose before scoring the original
-roster. The reviewed evaluator checks the v2 handoff before its exclusive
-scoring claim. Preserve the original selection and evaluator source pins.
-Report approved aggregates and keep the traces, inputs and archive paths
-within their authorized environment.
+The owner approved the sealed rate-only versus joint comparison plan
+before scoring. The reviewed evaluator checks the v2 handoff before
+its exclusive scoring claim. Preserve the original selection and
+evaluator source pins. Report approved aggregates and keep the traces,
+inputs and archive paths within their authorized environment.
 
 The held planner comparison verifies the capture claim, approved plan and
 recorded custody against the handoff receipts. It uses the same evaluation

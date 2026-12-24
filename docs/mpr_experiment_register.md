@@ -71,12 +71,12 @@ subject to a supervisor-visible scope decision. See the
 | Study | Coverage and status | Record |
 | --- | --- | --- |
 | Matched residual model fitting and statistical validation | Six original matched learned model configurations, with historical variants recorded separately | [Matched Flow](matched_flow_v01927.md), [AIOHMM](aiohmm.md), [project history](current_status.md) |
-| v0.16 through v0.16.2 planner studies | Earlier single-outing development cohort. Frozen AR and its time-shuffled control powered the original sensitivity study. The Gaussian transfer used the unconditional Gaussian. The spatial-structure audit compared the frozen draws and Gaussian draws | [Reference planner](reference_planner_predeclaration.md), [spatial-structure audit](spatial_structure_audit_predeclaration.md), [project history](current_status.md) |
+| v0.16 through v0.16.2 planner studies | Earlier single-outing development cohort. The original sensitivity study used zero disturbance, frozen AR and time-shuffled frozen AR. The Gaussian transfer used the unconditional Gaussian. The spatial-structure audit compared the frozen draws and Gaussian draws | [Reference planner](reference_planner_predeclaration.md), [spatial-structure audit](spatial_structure_audit_predeclaration.md), [project history](current_status.md) |
 | Spatial planner pilot and replication | Zero disturbance, empirical, diagonal and full Gaussian, and unconditional Flow reset draws. Development only | [Spatial replication](spatial_planner_replication_v01931.md) |
 | Short temporal planner pilot and replication | Zero disturbance, empirical, conditional Gaussian, stationary AR, one-state AR, and permuted controls for both AR laws. Development only | [Temporal replication](temporal_planner_replication_v01933.md) |
 | A2 nominal design and original effort grid | Failed synthetic designs preserved. Corrected effort grid completed with the six matched models and two controls | [Original A2 protocol](planner_parameter_selection_v01934_a2.md) |
 | Budget pilot and repeated steering-rate study | Two-arm development comparisons. Feasibility and replay exposure have separate receipts | [Pilot](a2_calibration_budget_pilot.md), [rate design](a2_steering_rate_design.md), [support](a2_repeated_budget_support.md), [replay exposure](a2_replay_exposure_preflight.md), [repeated budget](a2_repeated_budget_study.md) |
-| Heading and persistent-deviation screens | Controlled synthetic disturbance laws with predefined decision rules | [Heading](a2_heading_sensitivity.md), [persistence](a2_persistent_deviation.md) |
+| Heading and persistent-deviation screens | Completed synthetic screens with predefined decision rules. See the private owner record for their outcomes | [Heading](a2_heading_sensitivity.md), [persistence](a2_persistent_deviation.md) |
 | Forecast at the shared rate policy | Two-arm development comparison on the previously consulted audit outing | [Paired forecast](a2_matched_paired_forecast.md) |
 | Continuous rate-only, Stage 1 | Discrete replays of the eight-arm effort benchmark and two-arm rate-budget study. Continuous landscape and independent simulation covered nine arms | [Stage 1](a2_continuous_rate.md) |
 | Continuous effort and change, Stage 2 | Stage 1 slice replay, gradient parity, joint landscape and independent simulation for the same nine arms | [Stage 2](a2_joint_weights.md) |
@@ -87,17 +87,26 @@ subject to a supervisor-visible scope decision. See the
 
 The two PR #75 outings were scored and are consumed. Exclude both raw
 recordings and their linked physical sessions from any new independent
-evaluation, including a new budget, model or planner comparison. Archive
-the original cohort lock, selection, comparison plan and claim as
-evidence for the completed run.
+evaluation, including a new budget, model or planner comparison. Keep
+the original cohort lock unchanged at its recorded path. The loaders
+verify that lock to reproduce the frozen development roles. Preserve
+the original selection, comparison plan and claim as evidence for the
+completed run.
 
-The scoring claim is local to its study directory. Scoring does not
-append an exposure event to the registry. Before locking a new cohort,
-record both exposures and linked-session exclusions in the reviewed
-owner exposure history. Build a fresh scope and verify its disjointness
-by recording identity and session linkage. Use the private owner
-receipts for the identities. Bind the new prospective lock explicitly
-before model and policy selection. See the
+The scoring claim is local to its study directory and writes no
+registry event. Keep the two scoring exposures and exclusion identities
+in the private owner record. A development reservation or publication
+for either recording would cause the current loader to reject the
+locked development cohort. Retain the current registry history for
+these outings pending a reviewed successor protocol. See the
+[development loader](../src/lane_residuals/io/locked_development.py).
+
+The current generic cohort command accepts one successful lock per
+project catalogue. A later independent study needs a reviewed cohort
+and registry amendment that retains the original lock, records consumed
+holdouts and supports a successor lock. Use that amendment to verify
+disjoint recording identities and session links, then bind the new
+prospective lock before model and policy selection. See the
 [cohort runbook](generic_cohort_v01914.md).
 
 The existing budget evaluator requires at least five independent held
@@ -113,10 +122,16 @@ reporting mode.
    H100 target, condition schema, fold provenance, original resets, free
    running draws and fit stability. Check the original arms against the
    sealed Stage 1 slice and Stage 2 policy scores. Preserve failed or
-   unsupported cases in the result.
-2. Before any new observed study, verify the exposure exclusions and lock
-   the fresh cohort, reporting unit, uncertainty procedure and practical
-   margin. Preserve the original 2% pilot margin as a documented reference.
+   unsupported cases in the result. The legacy matched training commands
+   attest that the original final outings are unexposed. Preserve those
+   authorizations as historical fit evidence. Before a new real fit,
+   use a reviewed authorization for the current scope that records the
+   consumed outcomes and confirms their exclusion from fitting,
+   configuration and selection.
+2. Before any new independent observed study, use the reviewed cohort
+   and registry amendment to verify exclusions and bind a fresh cohort.
+   Freeze the reporting unit, uncertainty procedure and practical margin.
+   Preserve the original 2% pilot margin as a documented reference.
    Predeclare what establishes equivalence or non-inferiority, and what
    an empirical shortfall would establish about relative data efficiency.
    Evaluate transfer to new scenario or perception conditions when the

@@ -65,10 +65,12 @@ for the repeated budget comparison.
 
 The historical pilot bound the original cohort before calibration
 selection. PR #75 scored and consumed both of its holdout outings.
-Its cohort lock and selection seals are historical records. For a new
-observed study, supply a fresh prospective lock explicitly before
-selection, with a verified exclusion of the scored recordings and their
-linked groups. Follow the [independence requirements](mpr_experiment_register.md#eligibility-for-a-new-independent-evaluation).
+Keep the original lock unchanged at its recorded path for development
+replay, with the original selection seals. A new observed study needs a
+reviewed cohort and registry amendment to support a fresh prospective
+lock. Verify the exclusion of the scored recordings and their linked
+groups, and bind the new lock before selection. Follow the
+[independence requirements](mpr_experiment_register.md#eligibility-for-a-new-independent-evaluation).
 
 Use the `final_test` physical outings from the new approved lock.
 Validate the roster and freeze its size and reporting mode before
