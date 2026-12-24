@@ -63,16 +63,21 @@ for the repeated budget comparison.
 
 ## Independent evaluation and interval rule
 
-Use all `final_test` physical outings of the prospective cohort lock
-whose SHA-256 was bound before calibration selection. Validate the roster
-and freeze its size and reporting mode before accessing calibration labels.
-The original cohort lock is the default. Another independently accepted
-prospective lock may be bound before selection if it defines the evaluation population. Confirm
-compatible observed SENSOR EDP versus RLMB H100 signed residuals, reference
-quality and independence from all development efforts. The accepted seven
-development archives, any development-reserved raw recordings and their
-known session links are excluded. Prior leave-one-out folds and the inner
-audit retain their original development roles.
+The historical pilot bound the original cohort before calibration
+selection. PR #75 scored and consumed both of its holdout outings.
+Its cohort lock and selection seals are historical records. For a new
+observed study, supply a fresh prospective lock explicitly before
+selection, with a verified exclusion of the scored recordings and their
+linked groups. Follow the [independence requirements](mpr_experiment_register.md#eligibility-for-a-new-independent-evaluation).
+
+Use the `final_test` physical outings from the new approved lock.
+Validate the roster and freeze its size and reporting mode before
+accessing calibration labels. Confirm compatible SENSOR EDP versus RLMB
+H100 signed residuals, reference quality and independence from all
+development efforts. Exclude the accepted seven development archives,
+development-reserved recordings, other exposed outcomes and their known
+session links. Prior leave-one-out folds and the inner audit retain their
+original development roles.
 
 The independently prepared observed-archive handoff presents residual
 arrays in the existing numeric archive representation. It pins a producer

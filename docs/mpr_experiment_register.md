@@ -32,18 +32,23 @@ these checks and preserve the original coverage of historical pilots.
 | Model or baseline | Stage 1 and Stage 2 coverage | Whole-outing budget pilot coverage |
 | --- | --- | --- |
 | Zero disturbance | Scored as a control | Pending as a fixed policy control |
+| Fixed reference controller | Fixed-default comparator scored in the original a2 benchmark | Pending as a fixed policy comparator |
 | Frame empirical | Scored | Pending |
 | Intact empirical windows | Scored | Scored |
 | Unconditional Gaussian | Scored with the matched H100 sampler | Pending |
 | Conditional Gaussian | Scored with the matched H100 sampler | Pending |
+| Diagonal Gaussian | Historical spatial covariance control, pending matched sequence qualification | Outside the pilot roster |
 | Stationary AR | Scored | Pending |
 | One-state conditional AR | Scored | Scored |
+| Stationary AR with permuted draws | Historical temporal response control | Outside the pilot roster |
+| One-state AR with permuted draws | Historical temporal response control | Outside the pilot roster |
 | Unconditional Flow Matching | Scored | Pending |
 | Conditional Flow Matching | Scored | Pending |
-| Frozen development AR | Pending matched use of the v0.15.4 checkpoint or a separately identified matched variant | Pending budget-specific fit or a separately reported fixed-checkpoint control |
-| Two-state AIOHMM | Pending matched fit and free-running sampler qualification | Pending |
+| Frozen-cap AR | The strict v0.15.3 gate failed. The v0.15.4 frozen checkpoint used an earlier single-outing cohort and can serve as a labelled historical control. A matched arm requires a split-matched fit | Pending budget-specific fit |
+| Time-shuffled frozen development AR | Historical single-outing temporal ordering control | Outside the pilot roster |
+| Two-state AIOHMM | v0.15.0 fits reached occupancy and AR limits, and one selected fit failed convergence. v0.15.2 did not establish a switching benefit. A split-matched fit and free-running sampler check are pending | Pending |
 | Original three-state AIOHMM | Historical occupancy failure, pending a matched readiness result | Pending matched readiness |
-| Temporally shuffled empirical windows | Supplementary control implemented in the budget workflow | Execution outcome unverified |
+| Temporally shuffled empirical windows | Outside the Stage 1 and Stage 2 rosters | Development diagnostic implemented. Execution outcome unverified |
 
 The one-state AIOHMM adapter implements a conditional AR law. It
 has no latent switching and counts once. Earlier Gaussian implementations,
@@ -54,24 +59,53 @@ variant provides a distinct compatible sampler. If a variant is a
 predecessor implementation of the same matched arm, record the
 correspondence and its original evidence. Independent of a configuration's
 historical availability, a new matched arm needs the same target, clocks,
-sequence resets, fit data and evaluation rules. RC-GAN was discontinued
-at the recorded development gate. See the [AIOHMM record](aiohmm.md)
-and [matched model protocol](matched_flow_v01927.md).
+sequence resets, fit data and evaluation rules. The RC-GAN proposal
+closed at the original development gate without a sampler implementation.
+The modeling plan proposed conditional Flow Matching as its replacement,
+subject to a supervisor-visible scope decision. See the
+[modeling plan](modeling_plan.md#fixed-scientific-rules),
+[AIOHMM record](aiohmm.md) and [matched model protocol](matched_flow_v01927.md).
 
 ## Experiment history
 
 | Study | Coverage and status | Record |
 | --- | --- | --- |
 | Matched residual model fitting and statistical validation | Six original matched learned model configurations, with historical variants recorded separately | [Matched Flow](matched_flow_v01927.md), [AIOHMM](aiohmm.md), [project history](current_status.md) |
-| Original planner spatial and short temporal response | Original matched configurations and corresponding empirical or temporal controls, development only | [Spatial replication](spatial_planner_replication_v01931.md), [temporal replication](temporal_planner_replication_v01933.md) |
+| v0.16 through v0.16.2 planner studies | Earlier single-outing development cohort. Frozen AR and its time-shuffled control powered the original sensitivity study. The Gaussian transfer used the unconditional Gaussian. The spatial-structure audit compared the frozen draws and Gaussian draws | [Reference planner](reference_planner_predeclaration.md), [spatial-structure audit](spatial_structure_audit_predeclaration.md), [project history](current_status.md) |
+| Spatial planner pilot and replication | Zero disturbance, empirical, diagonal and full Gaussian, and unconditional Flow reset draws. Development only | [Spatial replication](spatial_planner_replication_v01931.md) |
+| Short temporal planner pilot and replication | Zero disturbance, empirical, conditional Gaussian, stationary AR, one-state AR, and permuted controls for both AR laws. Development only | [Temporal replication](temporal_planner_replication_v01933.md) |
 | A2 nominal design and original effort grid | Failed synthetic designs preserved. Corrected effort grid completed with the six matched models and two controls | [Original A2 protocol](planner_parameter_selection_v01934_a2.md) |
 | Budget pilot and repeated steering-rate study | Two-arm development comparisons. Feasibility and replay exposure have separate receipts | [Pilot](a2_calibration_budget_pilot.md), [rate design](a2_steering_rate_design.md), [support](a2_repeated_budget_support.md), [replay exposure](a2_replay_exposure_preflight.md), [repeated budget](a2_repeated_budget_study.md) |
-| Heading and persistent-deviation screens | Controlled synthetic disturbance laws. Stopped under their predefined decision rules | [Heading](a2_heading_sensitivity.md), [persistence](a2_persistent_deviation.md) |
+| Heading and persistent-deviation screens | Controlled synthetic disturbance laws with predefined decision rules | [Heading](a2_heading_sensitivity.md), [persistence](a2_persistent_deviation.md) |
 | Forecast at the shared rate policy | Two-arm development comparison on the previously consulted audit outing | [Paired forecast](a2_matched_paired_forecast.md) |
-| Continuous rate-only, Stage 1 | Original discrete replays, full sampled landscape and independent simulation for nine arms. Disturbance-aware models shared a nominal boundary | [Stage 1](a2_continuous_rate.md) |
-| Continuous effort and change, Stage 2 | Stage 1 slice, gradient parity, joint landscape and independent simulation for the same nine arms. Joint tuning separated several policy regimes | [Stage 2](a2_joint_weights.md) |
-| Matched whole-outing selection | Sealed two-arm development pilot. The corresponding independent budget evaluation remains outstanding | [Matched budgets](a2_matched_budget_validation.md) |
-| Held planner comparison, PR #75 | Completed descriptive rate-only versus joint ablation using intact windows for both policy selections. Its cohort was scored under the shared claim | [Held comparison](a2_held_planner_comparison.md), [custody](a2_blind_handoff.md) |
+| Continuous rate-only, Stage 1 | Discrete replays of the eight-arm effort benchmark and two-arm rate-budget study. Continuous landscape and independent simulation covered nine arms | [Stage 1](a2_continuous_rate.md) |
+| Continuous effort and change, Stage 2 | Stage 1 slice replay, gradient parity, joint landscape and independent simulation for the same nine arms | [Stage 2](a2_joint_weights.md) |
+| Matched whole-outing selection | Sealed two-arm development pilot. The original held roster was consumed by PR #75. Independent budget evaluation needs a fresh cohort | [Matched budgets](a2_matched_budget_validation.md) |
+| Held planner comparison, PR #75 | Completed descriptive rate-only versus joint ablation using intact windows for both policy selections. Both scored outings are consumed as holdouts | [Held comparison](a2_held_planner_comparison.md), [custody](a2_blind_handoff.md) |
+
+## Eligibility for a new independent evaluation
+
+The two PR #75 outings were scored and are consumed. Exclude both raw
+recordings and their linked physical sessions from any new independent
+evaluation, including a new budget, model or planner comparison. Archive
+the original cohort lock, selection, comparison plan and claim as
+evidence for the completed run.
+
+The scoring claim is local to its study directory. Scoring does not
+append an exposure event to the registry. Before locking a new cohort,
+record both exposures and linked-session exclusions in the reviewed
+owner exposure history. Build a fresh scope and verify its disjointness
+by recording identity and session linkage. Use the private owner
+receipts for the identities. Bind the new prospective lock explicitly
+before model and policy selection. See the
+[cohort runbook](generic_cohort_v01914.md).
+
+The existing budget evaluator requires at least five independent held
+outings for inferential reporting. Under the current split rule that
+means at least 20 technically eligible new outings in scope, with at
+least five unexposed candidates for the final roles. Check reference
+quality, session independence and usable support before declaring the
+reporting mode.
 
 ## Next comparison
 
@@ -80,21 +114,21 @@ and [matched model protocol](matched_flow_v01927.md).
    running draws and fit stability. Check the original arms against the
    sealed Stage 1 slice and Stage 2 policy scores. Preserve failed or
    unsupported cases in the result.
-2. Freeze the same nominal-feasible catalogue and matched whole-outing
+2. Before any new observed study, verify the exposure exclusions and lock
+   the fresh cohort, reporting unit, uncertainty procedure and practical
+   margin. Preserve the original 2% pilot margin as a documented reference.
+   Predeclare what establishes equivalence or non-inferiority, and what
+   an empirical shortfall would establish about relative data efficiency.
+   Evaluate transfer to new scenario or perception conditions when the
+   corresponding external support is available and the comparison is
+   declared in advance.
+3. Use the same nominal-feasible catalogue and matched whole-outing
    budgets across all samplers. Fit transforms and laws from the declared
    calibration labels only and log fit, sampling, selection and evaluation
    times separately. Keep the historical discrete and continuous results
    as references. Assess policy loss on common evaluation scenarios,
    selected weights, nominal pass rates, uncertainty and the first budget
    that meets the predefined target.
-3. Before any new observed scoring, lock a fresh independent cohort,
-   reporting unit, uncertainty procedure and practical margin. Preserve
-   the original 2% pilot margin as a documented reference. Predeclare
-   what establishes equivalence or non-inferiority, and what an empirical
-   shortfall would establish about relative data efficiency. The two
-   scored PR #75 outings retain their original role. Evaluate transfer to
-   new scenario or perception conditions only when the corresponding
-   external support is available and the comparison is declared in advance.
 4. Verify the optional projected-moment, temporal shuffle and narrow
    boundary checks on development data if their receipts are needed.
    Preserve intact spatial profiles and the fixed loss. Keep the primary

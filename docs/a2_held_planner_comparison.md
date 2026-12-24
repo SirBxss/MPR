@@ -2,9 +2,11 @@
 
 The owner completed this comparison under PR #75. Its single shared
 evaluation claim, approved plan, result and outing receipts are part of
-the experiment record. The original execution steps below document that
-run. The [experiment register](mpr_experiment_register.md) tracks the
-separate model comparison and future cohort requirements.
+the experiment record. Both scored outings are consumed as holdouts.
+The original execution steps below document that run. Use the
+[experiment register](mpr_experiment_register.md#eligibility-for-a-new-independent-evaluation)
+to prepare a fresh independent cohort that excludes the original
+recordings and linked physical sessions.
 
 Compare the Stage 1 continuous rate-only and Stage 2 joint policies
 selected with intact empirical windows on the same development scenarios

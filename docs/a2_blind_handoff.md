@@ -1,5 +1,11 @@
 # Blind archive production for a sealed matched-budget selection
 
+The owner completed this handoff. PR #75 used the shared evaluation claim
+and consumed both locked outings as holdouts. Preserve the sealed
+handoff and its receipts for audit. Any new independent evaluation
+requires a fresh prospective cohort excluding those recordings and their
+linked physical sessions. See the [eligibility requirements](mpr_experiment_register.md#eligibility-for-a-new-independent-evaluation).
+
 The evaluation starts from a sealed selection and a prospective final
 roster. Use a separate reviewed source checkout to prepare its observed
 archives. Supply the private choice and cohort SHA-256 values through the
@@ -57,13 +63,13 @@ Preserve the claim, staged artifacts and failure receipt for any failed
 attempt. The permanent development reservation policy remains in the
 development export entry point.
 
-## Evaluation
+## Original evaluation
 
-Decide the scientific purpose of consuming the held roster before invoking
-the evaluator. The reviewed evaluator checks the v2 handoff before its
-exclusive scoring claim. Keep the original selection and evaluator source
-pinned. Report approved aggregates and keep the traces, inputs and archive
-paths within their authorized environment.
+The owner recorded the comparison purpose before scoring the original
+roster. The reviewed evaluator checks the v2 handoff before its exclusive
+scoring claim. Preserve the original selection and evaluator source pins.
+Report approved aggregates and keep the traces, inputs and archive paths
+within their authorized environment.
 
 The held planner comparison verifies the capture claim, approved plan and
 recorded custody against the handoff receipts. It uses the same evaluation
