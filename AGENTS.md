@@ -5,47 +5,64 @@
 Keep the root README, the affected runbook and this handoff in sync with
 each implementation. Record the current entry point, owner steps,
 verified status and next decision in those files and the delivery README.
+Update [the experiment register](docs/mpr_experiment_register.md) when a
+study is planned, run, corrected or interpreted. Update the private
+`MPR_planner_experiment_register.private.md` with the run evidence,
+including failed attempts, qualifications and the decision it supports.
 
-## Current held-out planner comparison
+## Model coverage for comparative experiments
 
-Compare the sealed Stage 1 continuous rate-only and Stage 2 joint
-intact-window policies using the same final outing sequences and native
-a2 scorer. Preserve the earlier development and budget choices. Verify
-the approved custody record against the capture plan and producer
-receipts. Require the approved comparison plan digest before creating
-the shared evaluation claim. Keep completed outing receipts if a run
-is interrupted.
-This comparison reports a descriptive per-outing paired loss and
-nominal gate result. Keep private pins and results with owner evidence.
-Exact-head independent review and CI precede the owner scoring run.
-[Held-out planner comparison](docs/a2_held_planner_comparison.md)
+Every comparative experiment includes the complete inventory of implemented
+models and baselines. Assign each model and variant an explicit result or
+readiness status. Use equivalent data, scenarios, objective, gates and
+selection and evaluation rules for the matched comparison. Record missing
+or failed arms with evidence and the action needed to resolve them.
+A study with unresolved arms remains an incomplete comparison. Preserve
+earlier sealed studies with their original coverage and carry their gaps
+forward. Distinguish shared deterministic checks and deliberate ablations
+from thesis-wide comparisons when describing the evidence.
 
-## Prior held-out archive follow-up
+The next step is to qualify the missing model variants on the frozen
+development benchmark, then prepare a matched whole-outing comparison.
+Preserve the Stage 1 and Stage 2 scans, solver, a2 objective and nominal
+gates. The existing budget result covers two methods. New real fits need
+a reviewed authorization that records the consumed outcomes and confirms
+their exclusion from fitting, configuration and selection. Preserve the
+historical fit authorizations with their original results.
 
-Use [the blind archive protocol](docs/a2_blind_handoff.md) to prepare the
-locked final roster for the sealed matched-budget selection. Keep the
-reviewed evaluator checkout and selection evidence sealed. Private input
-pins, identities, paths and results belong in the private runner or owner
-receipts. Exact-head independent review, CI and a digest-pinned custodian
-record precede raw capture. Keep observed archives in evaluation custody.
+## Completed held-out planner comparison
 
-## Current 12 December 2026 matched calibration budgets
+PR #75 is merged and the owner completed the descriptive comparison of
+the sealed Stage 1 and Stage 2 intact-window policies. Preserve the
+approved plan, shared evaluation claim, final result and durable outing
+receipts. Both outings are consumed as holdouts. Exclude their
+recordings and linked physical sessions from all new independent
+evaluation cohorts. Keep the original lock unchanged at its recorded
+path for development replay. The claim is scoped to the original study
+directory. Keep the exposures in the private owner record. Development
+reservations or publications for these recordings would invalidate the
+legacy development loader. A reviewed cohort and registry amendment
+must precede a successor lock and new independent calibration selection.
+See the [experiment register](docs/mpr_experiment_register.md) and
+[comparison runbook](docs/a2_held_planner_comparison.md).
 
-PR #71 is merged and Stage 2 selection and independent simulation receipts
-are sealed. Keep Stage 2 frozen. The [matched-budget protocol](docs/a2_matched_budget_validation.md)
-compares one-state AR with intact windows across all declared calibration
-compositions. It freezes the common catalogue and selected policies before
-accessing observed residuals from the accepted prospective final roster.
-The PR #72 review revision validates that roster before fitting, tests AR
-non-inferiority and window shortfall at the fixed 2% margin, and checks the
-custodian's current exposure-registry chain before the exclusive evaluation
-claim. Use the reviewed revision and fresh selection seal after exact-head
-CI. Preserve previous selections and all failed attempts. The original
-development and audit outings remain outside independent scoring. A blind
-archive handoff is a data dependency. The optional diagnostics use
-development inputs after the primary choices freeze.
+## Completed held-out archive handoff
 
-## Current 9 December 2026 joint-weight benchmark
+The [blind archive protocol](docs/a2_blind_handoff.md) records how the
+locked roster was prepared. Keep the reviewed evaluator checkout and
+selection evidence sealed. Private input pins, identities, paths and
+results belong in the owner receipts. Keep observed archives in
+evaluation custody.
+
+## Historical 12 December 2026 matched calibration budgets
+
+The [matched-budget protocol](docs/a2_matched_budget_validation.md) and
+owner receipt preserve the sealed two-method selection over all declared
+calibration compositions. The shared held claim was used by PR #75.
+Preserve the selection and failed attempts. The optional diagnostics
+use development inputs and retain their own execution status.
+
+## Historical 9 December 2026 joint-weight benchmark
 
 PR #70 merged after reproducing the accepted rate and effort grids. The
 owner sealed the Stage 1 rate landscape and its fresh-draw comparison.
@@ -110,7 +127,7 @@ owner merge, native preflight and design-only execution. Real sampling remains
 subsequent. The old helper is historical and superseded for execution.
 Keep private evidence out of public Git and preserve all prior and failed runs.
 
-## Current 17 November 2026 planner parameter selection candidate
+## Historical 17 November 2026 planner parameter selection candidate
 
 PR 57 is merged and the owner temporal replication is accepted. The original
 six matched configurations are fitted; spatial and temporal development
@@ -132,7 +149,7 @@ No planner parameters have been adopted. Preserve accepted and failed runs,
 independent reservations and prospective recording roles. Earlier checkpoints
 are historical.
 
-## Current 15 November 2026 temporal planner replication candidate
+## Historical 15 November 2026 temporal planner replication candidate
 
 PR 56 is merged and its owner temporal pilot is accepted. The original
 six matched configurations are fitted and spatial replication is complete.
@@ -151,7 +168,7 @@ replication run. Planner tuning benefit remains a subsequent experiment.
 Preserve accepted returns, failed attempts, independent reservations and
 prospective recording roles. Earlier checkpoints are historical.
 
-## Current 13 November 2026 temporal planner pilot candidate
+## Historical 13 November 2026 temporal planner pilot candidate
 
 PR 55 is merged and its owner spatial replication is accepted.
 The six original matched configurations are fitted. This candidate
@@ -165,7 +182,7 @@ source, protocol, sealed manifest and helper review, actual head CI
 and owner merge. Preserve the independent reservations and accepted
 results. Earlier checkpoints are historical.
 
-## Current 10 November 2026 spatial planner replication candidate
+## Historical 10 November 2026 spatial planner replication candidate
 
 PR 54 is merged and the recorded spatial pilot is accepted. This
 candidate extends the fixed snapshot comparison to the seven original
@@ -178,7 +195,7 @@ and sealed manifest review, actual head CI, owner merge and the owner
 run. Preserve the independent reservations. Earlier checkpoints are
 historical.
 
-## Current 9 November 2026 recorded spatial planner pilot candidate
+## Historical 9 November 2026 recorded spatial planner pilot candidate
 
 PR 53 is merged and its owner cached preparation result is accepted.
 v0.19.30 specifies the first recorded spatial engineering pilot using
@@ -192,7 +209,7 @@ The real scored pilot awaits source and helper review, CI on the reviewed
 head and owner merge. Keep existing speed semantics and the independent
 outing reservations. Earlier checkpoints are historical.
 
-## Current 8 November 2026 cached spatial scenario candidate
+## Historical 8 November 2026 cached spatial scenario candidate
 
 PR 52 is merged with reviewed CI and reproduced owner synthetic evidence.
 v0.19.29 prepares the first original development outing from the native
@@ -208,7 +225,7 @@ merge. Model sampling, planner outcomes, new drives and final evaluation
 are subsequent tasks. Preserve prior results and reserved outing roles.
 Earlier conflicting checkpoints are historical.
 
-## Current 6 November 2026 spatial planner benchmark candidate
+## Historical 6 November 2026 spatial planner benchmark candidate
 
 The original six matched development configurations are fitted and compared.
 The accepted speed definition and short temporal support still apply.
@@ -221,7 +238,7 @@ scenario join and a prospective evaluation protocol. Keep the new drives
 separate until independent groups and their roles are established. Keep all
 owner results and reserved outings intact. Earlier checkpoints are historical.
 
-## Current 5 November 2026 prospective solver correction
+## Historical 5 November 2026 prospective solver correction
 
 Read docs/matched_flow_v01927.md and docs/agent_handoff_v01927_a2.md. Independent
 PR 51 review accepts v0.19.26 and the restricted original short support first
@@ -251,7 +268,7 @@ recording intake, final evaluation or planner benefit is established. Four
 baseline configurations remain complete and two flows await fourteen outer
 fits. Earlier conflicting checkpoints below are historical.
 
-## Current 4 November 2026 matched real flow candidate
+## Historical 4 November 2026 matched real flow candidate
 
 The owner cached speed return has been technically checked against the v0.19.26
 candidate. Preserve it and the completed speed study. Independent candidate
@@ -281,7 +298,7 @@ feature decision. Additional reported long drives remain prospective intake.
 Update all continuity documents after implementation, review and results.
 Earlier conflicting checkpoints below are historical.
 
-## Current 3 November 2026 cached disagreement implementation
+## Historical 3 November 2026 cached disagreement implementation
 
 The completed direct speed study is preserved and technically accepted. This
 candidate adds a bounded cached consumer for fixed disagreement and bracket
@@ -303,7 +320,7 @@ Carry the prior result documentation closure in this implementation. Update
 README, AGENTS, current status, modeling plan and handoff after every accepted
 implementation/review/result. Earlier conflicting checkpoints are historical.
 
-## Current checkpoint: 3 November 2026 completed direct speed diagnostic
+## Historical checkpoint: 3 November 2026 completed direct speed diagnostic
 
 PR #50 is merged with the independently approved source and required CI. The
 bounded owner continuation completed and its original return is preserved. The
@@ -326,7 +343,7 @@ before that work. Keep final outings unexposed. Carry this documentation closure
 with the next authorized implementation and update continuity after each result.
 Earlier conflicting checkpoints below are historical.
 
-## Current 2 November 2026 metadata recovery candidate
+## Historical 2 November 2026 metadata recovery candidate
 
 Read docs/direct_speed_metadata_recovery_v01925.md and docs/agent_handoff_v01925.md.
 PR #49 is merged with approved b4b32779 tree, accepted independent source/helper
@@ -1288,7 +1305,7 @@ repeated successful scans, data migration, whole-collection download, real fit,
 outing-role lock or raw deletion is opened. Flow modes remain synthetic-only.
 The 2026-10-13 checkpoint below is historical.
 
-## Current checkpoint: 2026-10-13 new development decode and bounded contract draft
+## Historical checkpoint: 2026-10-13 new development decode and bounded contract draft
 
 PR #33 is merged at `12ddee6a4c855ed522378fa9742aef993a4bcb5f`.
 Read `docs/development_recording_decode_followup_20261013.md` and

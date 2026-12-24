@@ -11,12 +11,15 @@ joint-weight regimes on development simulations. This comparison uses the
 archived Stage 2 geometry and a2 controller with physical outings reserved
 for independent observed evaluation.
 
-One-state AR is the first learned arm because the accepted repeated-budget
+One-state AR was the pilot's learned arm because the repeated-budget
 workflow can refit it from each whole-outing subset and because its Stage 2
 policy matched the intact-window policy on the shared simulation bank.
-This result will apply to the two prespecified calibration methods. The
-thesis-wide comparison still needs matched support and calibration-only
-refits for the remaining model families.
+The completed selection receipt covers the two prespecified methods.
+PR #75 used the study's shared holdout claim for its paired planner
+comparison. Treat this protocol as the record of the original pilot.
+The [experiment register](mpr_experiment_register.md) tracks the new
+all-model runs, which need matched calibration-only refits and a fresh
+independent cohort for observed validation.
 
 Every singleton, triplet and full subset of the original five calibration
 outings is included. This gives five, ten and one compositions. Both methods
@@ -60,16 +63,23 @@ for the repeated budget comparison.
 
 ## Independent evaluation and interval rule
 
-Use all `final_test` physical outings of the prospective cohort lock
-whose SHA-256 was bound before calibration selection. Validate the roster
-and freeze its size and reporting mode before accessing calibration labels.
-The original cohort lock is the default. Another independently accepted
-prospective lock may be bound before selection if it defines the evaluation population. Confirm
-compatible observed SENSOR EDP versus RLMB H100 signed residuals, reference
-quality and independence from all development efforts. The accepted seven
-development archives, any development-reserved raw recordings and their
-known session links are excluded. Prior leave-one-out folds and the inner
-audit retain their original development roles.
+The historical pilot bound the original cohort before calibration
+selection. PR #75 scored and consumed both of its holdout outings.
+Keep the original lock unchanged at its recorded path for development
+replay, with the original selection seals. A new observed study needs a
+reviewed cohort and registry amendment to support a fresh prospective
+lock. Verify the exclusion of the scored recordings and their linked
+groups, and bind the new lock before selection. Follow the
+[independence requirements](mpr_experiment_register.md#eligibility-for-a-new-independent-evaluation).
+
+Use the `final_test` physical outings from the new approved lock.
+Validate the roster and freeze its size and reporting mode before
+accessing calibration labels. Confirm compatible SENSOR EDP versus RLMB
+H100 signed residuals, reference quality and independence from all
+development efforts. Exclude the accepted seven development archives,
+development-reserved recordings, other exposed outcomes and their known
+session links. Prior leave-one-out folds and the inner audit retain their
+original development roles.
 
 The independently prepared observed-archive handoff presents residual
 arrays in the existing numeric archive representation. It pins a producer

@@ -1,5 +1,14 @@
 # Held-out comparison of continuous rate-only and joint tuning
 
+The owner completed this comparison under PR #75. Its single shared
+evaluation claim, approved plan, result and outing receipts are part of
+the experiment record. Both scored outings are consumed as holdouts.
+The original execution steps below document that run. Keep the original
+lock in place for development replay. The
+[experiment register](mpr_experiment_register.md#eligibility-for-a-new-independent-evaluation)
+defines the amendment needed before locking a new independent cohort
+that excludes the original recordings and linked physical sessions.
+
 Compare the Stage 1 continuous rate-only and Stage 2 joint policies
 selected with intact empirical windows on the same development scenarios
 and disturbance draws. This paired test compares the frozen policies

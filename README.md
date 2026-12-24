@@ -1,19 +1,26 @@
 # Minimal Path-Residual Model (MPR)
 
-## Current held-out planner comparison
+## Current research step
 
-The held comparison checks fixed Stage 1 rate-only and Stage 2 joint
-policies selected with intact empirical windows. The metadata plan freezes
-the comparison before either residual archive is opened. Both policies
-use the same held sequences, native loss and nominal gates.
+We compare how lane-residual models select planner weights and how the
+quality of those choices changes with the number of labelled outings.
+Start with the [experiment register](docs/mpr_experiment_register.md)
+for the model inventory, coverage of earlier runs and next development
+checks. Keep the fixed a2 objective, nominal gates and discrete baselines.
 
-Run `run_comparison.sh plan` to verify the recorded custody approval and
-freeze the comparison. Review and CI on the exact source head precede
-`run_comparison.sh score` with the approved digest. Both held evaluators use
-the same single-use claim in the accepted study directory.
+The owner completed the held comparison of the frozen Stage 1 rate-only
+and Stage 2 joint policies selected with intact empirical windows. This
+is a descriptive result for two outings, both now consumed as holdouts.
+A separate development pilot compared whole-outing budgets for one-state
+AR and intact windows. The next step is to qualify the remaining models
+on the frozen development benchmark before the all-model budget comparison.
+Keep the original lock in place for development replay. A new independent
+observed study needs a reviewed cohort and registry amendment before
+locking a fresh cohort that excludes the scored recordings and their
+linked outings. Bind the new lock before calibration selection.
 
 - [Held-out planner comparison](docs/a2_held_planner_comparison.md)
-- [Blind archive handoff](docs/a2_blind_handoff.md)
+- [Matched-budget protocol](docs/a2_matched_budget_validation.md)
 - [Current project status](docs/current_status.md)
 
 ## Historical 28 November 2026 repeated steering-rate budget support
@@ -63,7 +70,7 @@ owner merge, native preflight and design-only execution. Real sampling remains
 subsequent. The old helper is historical and superseded for execution.
 Keep private evidence out of public Git and preserve all prior and failed runs.
 
-## Current 17 November 2026 planner parameter selection candidate
+## Historical 17 November 2026 planner parameter selection candidate
 
 PR 57 is merged and the owner temporal replication is accepted. The original
 six matched configurations are fitted; spatial and temporal development
@@ -85,7 +92,7 @@ No planner parameters have been adopted. Preserve accepted and failed runs,
 independent reservations and prospective recording roles. Earlier checkpoints
 are historical.
 
-## Current 15 November 2026 temporal planner replication candidate
+## Historical 15 November 2026 temporal planner replication candidate
 
 PR 56 is merged and its owner temporal pilot is accepted. The original
 six matched configurations are fitted and spatial replication is complete.
@@ -104,7 +111,7 @@ replication run. Planner tuning benefit remains a subsequent experiment.
 Preserve accepted returns, failed attempts, independent reservations and
 prospective recording roles. Earlier checkpoints are historical.
 
-## Current 13 November 2026 temporal planner pilot candidate
+## Historical 13 November 2026 temporal planner pilot candidate
 
 PR 55 is merged and its owner spatial replication is accepted.
 The six original matched configurations are fitted. This candidate
@@ -118,7 +125,7 @@ source, protocol, sealed manifest and helper review, actual head CI
 and owner merge. Preserve the independent reservations and accepted
 results. Earlier checkpoints are historical.
 
-## Current 10 November 2026 spatial planner replication candidate
+## Historical 10 November 2026 spatial planner replication candidate
 
 PR 54 is merged and the recorded spatial pilot is accepted. This
 candidate extends the fixed snapshot comparison to the seven original
@@ -131,7 +138,7 @@ and sealed manifest review, actual head CI, owner merge and the owner
 run. Preserve the independent reservations. Earlier checkpoints are
 historical.
 
-## Current 9 November 2026 recorded spatial planner pilot candidate
+## Historical 9 November 2026 recorded spatial planner pilot candidate
 
 PR 53 is merged and its owner cached preparation result is accepted.
 v0.19.30 specifies the first recorded spatial engineering pilot using
@@ -145,7 +152,7 @@ The real scored pilot awaits source and helper review, CI on the reviewed
 head and owner merge. Keep existing speed semantics and the independent
 outing reservations. Earlier checkpoints are historical.
 
-## Current 8 November 2026 cached spatial scenario candidate
+## Historical 8 November 2026 cached spatial scenario candidate
 
 PR 52 is merged with reviewed CI and reproduced owner synthetic evidence.
 v0.19.29 prepares the first original development outing from the native
@@ -161,7 +168,7 @@ merge. Model sampling, planner outcomes, new drives and final evaluation
 are subsequent tasks. Preserve prior results and reserved outing roles.
 Earlier conflicting checkpoints are historical.
 
-## Current 6 November 2026 spatial planner benchmark candidate
+## Historical 6 November 2026 spatial planner benchmark candidate
 
 The original six matched development configurations are fitted and compared.
 The accepted speed definition and short temporal support still apply.
@@ -174,7 +181,7 @@ scenario join and a prospective evaluation protocol. Keep the new drives
 separate until independent groups and their roles are established. Keep all
 owner results and reserved outings intact. Earlier checkpoints are historical.
 
-## Current 5 November 2026 prospective solver correction
+## Historical 5 November 2026 prospective solver correction
 
 Read docs/matched_flow_v01927.md and docs/agent_handoff_v01927_a2.md. Independent
 PR 51 review accepts v0.19.26 and the restricted original short support first
@@ -204,7 +211,7 @@ recording intake, final evaluation or planner benefit is established. Four
 baseline configurations remain complete and two flows await fourteen outer
 fits. Earlier conflicting checkpoints below are historical.
 
-## Current 4 November 2026 matched real flow candidate
+## Historical 4 November 2026 matched real flow candidate
 
 The owner cached speed return has been technically checked against the v0.19.26
 candidate. Preserve it and the completed speed study. Independent candidate
@@ -234,7 +241,7 @@ feature decision. Additional reported long drives remain prospective intake.
 Update all continuity documents after implementation, review and results.
 Earlier conflicting checkpoints below are historical.
 
-## Current 3 November 2026 cached disagreement implementation
+## Historical 3 November 2026 cached disagreement implementation
 
 The completed direct speed study is preserved and technically accepted. This
 candidate adds a bounded cached consumer for fixed disagreement and bracket
@@ -256,7 +263,7 @@ Carry the prior result documentation closure in this implementation. Update
 README, AGENTS, current status, modeling plan and handoff after every accepted
 implementation/review/result. Earlier conflicting checkpoints are historical.
 
-## Current checkpoint: 3 November 2026 completed direct speed diagnostic
+## Historical checkpoint: 3 November 2026 completed direct speed diagnostic
 
 PR #50 is merged with the independently approved source and required CI. The
 bounded owner continuation completed and its original return is preserved. The
