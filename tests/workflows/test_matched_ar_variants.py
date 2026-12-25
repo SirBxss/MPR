@@ -1,7 +1,9 @@
 """Exercise the sealed plan, owner authorization and preserved failure paths."""
 
+from contextlib import redirect_stdout
 from dataclasses import replace
 import hashlib
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
@@ -11,7 +13,9 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
+from lane_residuals.cli import matched_ar_variants as cli
 from lane_residuals.io import development_experiment as original
+from lane_residuals.modeling.matched_one_state_ar import fit_one_state_ar
 from lane_residuals.workflows import matched_ar_variants as workflow
 from tests.modeling.test_matched_one_state_ar import base, block
 
@@ -51,7 +55,9 @@ class MatchedARVariantWorkflowTests(unittest.TestCase):
         )
         marker = {"folds": self.folds, "original_gaussian_experiment_sha256": "c" * 64}
         original_marker = {"folds": self.folds, "original_cohort_sha256": "d" * 64, "row_manifest_sha256": "e" * 64}
-        family = SimpleNamespace(temporal=SimpleNamespace(gaussian=base(240)),
+        transform = base(240)
+        accepted, _ = fit_one_state_ar(transform, blocks[1:])
+        family = SimpleNamespace(temporal=SimpleNamespace(gaussian=transform, one_state=accepted),
                                  hashes={"conditional_gaussian": "f" * 64})
         patches = (
             patch.object(workflow, "load_families", return_value=(
@@ -75,7 +81,27 @@ class MatchedARVariantWorkflowTests(unittest.TestCase):
         self.assertEqual(plan["excluded_original_final_outings"], ["scored_a", "scored_b"])
         self.assertEqual({row["training"]["frames"] for row in plan["folds"]}, {240})
         self.assertFalse(plan["new_real_fit_authorized"])
+        self.assertEqual(plan["owner_statement"], workflow.OWNER_STATEMENT)
+        self.assertEqual(plan["protocol"]["planner_admission_rule"], workflow.ADMISSION_RULE)
         self.assertEqual({s.name for s in self.request.output.iterdir()}, {workflow.PLAN})
+
+    def test_review_displays_the_exact_statement_rule_and_digest_and_refuses_a_repin(self):
+        plan, pin = self.seal()
+        args = ["review", "--output", str(self.request.output)]
+        with redirect_stdout(StringIO()) as terminal:
+            self.assertEqual(cli.main(args), 0)
+        for expected in (plan["owner_statement"], plan["protocol"]["planner_admission_rule"], pin):
+            self.assertIn(expected, terminal.getvalue())
+        self.assertEqual(original.sha(self.request.output / workflow.PLAN), pin)
+
+        plan["owner_statement"] = "A substituted statement"
+        path = self.request.output / workflow.PLAN
+        path.write_text(json.dumps(plan))
+        with self.assertRaisesRegex(ValueError, "current_approval_plan_required"):
+            cli.main(args)
+        with self.assertRaisesRegex(ValueError, "approved_plan_changed"):
+            workflow.train(self.request, original.sha(path))
+        self.assertFalse((self.request.output / workflow.CLAIM).exists())
 
     def test_consumed_outing_in_training_or_stale_approval_are_rejected(self):
         self.folds[0]["training_outings"][-1] = "scored_a"
@@ -95,9 +121,11 @@ class MatchedARVariantWorkflowTests(unittest.TestCase):
         def qualification(fold, variant, _index, directory):
             authorization = json.loads((self.request.output / workflow.AUTHORIZATION).read_text())
             self.assertEqual(authorization["approved_plan_sha256"], pin)
-            self.assertTrue(authorization["original_final_outcomes_consumed_and_excluded_from_fit_configuration_and_selection"])
+            self.assertEqual(authorization["owner_statement"], plan["owner_statement"])
+            self.assertEqual(authorization["approval_revision"], plan["approval_revision"])
             self.assertEqual(sorted(set(fold.training.drive_ids)), fold.identity["fold"]["training_outings"])
-            row = {"status": "qualified", "variant": variant, "fold_id": fold.identity["fold"]["fold_id"]}
+            row = {"status": "qualified", "variant": variant,
+                   "fold_id": fold.identity["fold"]["fold_id"], "failed_restarts": 0}
             workflow.write(directory / "qualification.private.json", row)
             return row
 
@@ -105,6 +133,7 @@ class MatchedARVariantWorkflowTests(unittest.TestCase):
             report = workflow.train(self.request, pin)
             self.assertEqual(fit.call_count, 14)
         self.assertEqual(report["qualified_folds"], {name: 7 for name in workflow.CONFIGS})
+        self.assertEqual({row["status"] for row in report["planner_admission"].values()}, {"eligible"})
         self.assertFalse(report["final_evaluation_performed"])
         with ZipFile(self.request.result_zip) as bundle:
             self.assertIsNone(bundle.testzip())
@@ -113,6 +142,50 @@ class MatchedARVariantWorkflowTests(unittest.TestCase):
 
         another = replace(self.request, output=self.root / "different_run")
         self.assertEqual(workflow.prepare(another), plan)
+        with patch.object(workflow, "_qualify") as fit:
+            with self.assertRaisesRegex(ValueError, "design_already_attempted"):
+                workflow.train(another, original.sha(another.output / workflow.PLAN))
+        fit.assert_not_called()
+
+    def test_planner_admission_requires_all_folds_and_zero_failed_starts(self):
+        _, pin = self.seal()
+
+        def qualification(fold, variant, index, directory):
+            row = {"status": "qualified", "variant": variant,
+                   "fold_id": fold.identity["fold"]["fold_id"], "failed_restarts": 0}
+            if variant == "frozen_cap_ar" and index == 1:
+                row["failed_restarts"] = 1
+            if variant == "two_state_aiohmm" and index == 2:
+                row["status"] = "fit_failed"
+                row.pop("failed_restarts")
+            workflow.write(directory / "qualification.private.json", row)
+            return row
+
+        with patch.object(workflow, "_qualify", side_effect=qualification):
+            report = workflow.train(self.request, pin)
+        frozen, switching = (report["planner_admission"][variant] for variant in workflow.CONFIGS)
+        self.assertEqual((frozen["status"], frozen["qualified_folds"], frozen["reported_failed_restarts"]),
+                         ("ineligible", 7, 1))
+        self.assertEqual(frozen["reasons"], ["failed_restarts"])
+        self.assertEqual((switching["status"], switching["qualified_folds"]), ("ineligible", 6))
+        self.assertEqual(switching["folds_without_restart_table"], [self.folds[2]["fold_id"]])
+        self.assertEqual(switching["reasons"], ["incomplete_fold_qualification", "restart_table_unavailable"])
+
+    def test_interruption_preserves_progress_and_refuses_another_attempt(self):
+        _, pin = self.seal()
+        first = {"status": "qualified", "variant": "frozen_cap_ar", "fold_id": self.folds[0]["fold_id"],
+                 "failed_restarts": 0}
+        with patch.object(workflow, "_qualify", side_effect=[first, KeyboardInterrupt]):
+            with self.assertRaises(KeyboardInterrupt):
+                workflow.train(self.request, pin)
+        failure = json.loads((self.request.output / workflow.AFTER_CLAIM_FAILURE).read_text())
+        self.assertEqual(failure["approved_plan_sha256"], pin)
+        self.assertEqual(failure["error_type"], "KeyboardInterrupt")
+        self.assertEqual(failure["active_fit"], {"fold_id": first["fold_id"], "variant": "two_state_aiohmm"})
+        self.assertEqual(failure["completed_fold_results"], [first])
+        self.assertFalse(self.request.result_zip.exists())
+        another = replace(self.request, output=self.root / "after_interrupt")
+        workflow.prepare(another)
         with patch.object(workflow, "_qualify") as fit:
             with self.assertRaisesRegex(ValueError, "design_already_attempted"):
                 workflow.train(another, original.sha(another.output / workflow.PLAN))
@@ -141,3 +214,9 @@ class MatchedARVariantWorkflowTests(unittest.TestCase):
                 self.assertEqual(report["selected"]["validation_sequence_count"], 0)
                 self.assertEqual(len(report["restarts"]), 3)
                 self.assertEqual(sum(r["selected"] for r in report["restarts"]), 1)
+                self.assertEqual(row["selected_em_iterations"], report["selected"]["metrics"]["em_iteration_count"])
+                self.assertEqual(row["selected_first_fit_warning"], next(iter(report["selected"]["warnings"]), None))
+                if variant == "frozen_cap_ar":
+                    self.assertTrue(row["one_state_coefficient_parity"]["passed"])
+                    self.assertEqual(len({r["training_joint_log_probability_standardized"]
+                                          for r in report["restarts"]}), 1)

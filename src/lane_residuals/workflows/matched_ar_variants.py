@@ -18,7 +18,7 @@ from ..io.planner_parameter_selection import load_families
 from ..io.recording_ingestion import file_state
 from ..modeling.matched_ar_variants import CONFIGS, RESTARTS, REVISION, MatchedARVariant
 from ..modeling.matched_gaussian import MatchedGaussian
-from ..modeling.matched_one_state_ar import MAX_SAMPLED_PADDED_FRAMES, padded_blocks
+from ..modeling.matched_one_state_ar import MAX_SAMPLED_PADDED_FRAMES, OneStateAR, padded_blocks
 from .development_experiment import project_lock, source_guard
 from .development_one_state import durable_parents
 from .locked_development_export import package, write
@@ -28,11 +28,26 @@ PLAN = "fit_plan.private.json"
 AUTHORIZATION = "fit_authorization.private.json"
 CLAIM = "fit_attempt.private.json"
 RESULT = "fit_qualification.private.json"
+AFTER_CLAIM_FAILURE = "fit_failure_after_claim.private.json"
 SAMPLE_COUNT = 32
 SAMPLE_SEED = 20261022
 PLAN_READY = "matched_ar_variant_fit_plan_ready"
 COMPLETE = "matched_ar_variant_qualification_complete"
-PROTOCOL = {
+APPROVAL_REVISION = "matched_ar_variants_owner_approval_v2"
+OWNER_STATEMENT = (
+    "The two original final-test outings were scored in PR #75. Their recordings, residuals and results "
+    "were excluded from fitting, configuring and selecting these two recipes."
+)
+ADMISSION_RULE = (
+    "A variant is eligible for the matched planner comparison only if all seven folds qualify "
+    "and all three starts per fold complete without fit errors. Record an ineligible variant and "
+    "its reasons in the comparison roster. Preserve this attempt and use a separate prospective "
+    "protocol for any changed recipe."
+)
+COEFFICIENT_TOLERANCES = {"rtol": 1e-8, "atol": 1e-10}
+
+# Retain the original attempt identity for these same fit recipes and folds.
+FIT_DESIGN = {
     "contract_revision": REVISION,
     "configurations": {name: config.to_dict() for name, config in CONFIGS.items()},
     "restarts_per_variant_and_fold": RESTARTS,
@@ -44,6 +59,15 @@ PROTOCOL = {
     "probe_seed_base": SAMPLE_SEED,
     "qualification": "selected_fit_converged_and_state_roundtrip_and_finite_draw_parity",
     "scope": "development_fit_and_sampler_qualification",
+}
+PROTOCOL = {
+    **FIT_DESIGN,
+    "qualification": (
+        "selected_fit_converged_and_state_roundtrip_and_finite_draw_parity"
+        "_and_frozen_cap_one_state_coefficient_parity"
+    ),
+    "one_state_coefficient_tolerances": COEFFICIENT_TOLERANCES,
+    "planner_admission_rule": ADMISSION_RULE,
 }
 
 
@@ -68,6 +92,7 @@ class Request:
 class Fold:
     identity: dict
     transform: MatchedGaussian
+    accepted_one_state: OneStateAR
     training: PaddedSequenceDataset
     validation_features: np.ndarray
     validation_offsets: np.ndarray
@@ -136,10 +161,12 @@ def _prepare(request):
             ],
             "sampling_seed": SAMPLE_SEED + index,
         }
-        prepared.append(Fold(identity, base, training, validation.x, validation.offsets))
+        prepared.append(Fold(identity, base, family.temporal.one_state, training, validation.x, validation.offsets))
 
     plan = {
         "status": PLAN_READY,
+        "approval_revision": APPROVAL_REVISION,
+        "owner_statement": OWNER_STATEMENT,
         "protocol": PROTOCOL,
         "source": source,
         "flow_experiment_sha256": request.flow_experiment_sha256,
@@ -176,7 +203,8 @@ def prepare(request):
 
 
 def _claim(request, plan, pin, authorization):
-    design = {key: plan[key] for key in ("original_cohort_sha256", "row_manifest_sha256", "protocol")}
+    design = {key: plan[key] for key in ("original_cohort_sha256", "row_manifest_sha256")}
+    design["protocol"] = FIT_DESIGN
     design_sha = hashlib.sha256(original.encoded(design)).hexdigest()
     ledger = original.metadata_path(
         request.project / "outputs/fit_ledgers/private" / REVISION / (design_sha + ".started.json")
@@ -191,8 +219,19 @@ def _claim(request, plan, pin, authorization):
              "output_directory_private": str(request.output)}
     durable_parents(ledger.parent)
     write(ledger, claim)
-    write(request.output / CLAIM, claim)
-    write(request.output / AUTHORIZATION, authorization)
+    return claim
+
+
+def _one_state_coefficient_parity(reference, candidate):
+    fields = ("initial_emission_coefficients", "emission_coefficients", "autoregressive_coefficients")
+    expected, fitted = reference.to_dict(), candidate.to_dict()
+    differences = {}
+    matches = []
+    for field in fields:
+        original_values, new_values = np.asarray(expected[field]), np.asarray(fitted[field])
+        differences[field] = float(np.max(np.abs(original_values - new_values)))
+        matches.append(bool(np.allclose(new_values, original_values, **COEFFICIENT_TOLERANCES)))
+    return {"passed": all(matches), "maximum_absolute_difference_standardized": differences}
 
 
 def _qualify(fold, variant, fold_index, directory):
@@ -213,8 +252,14 @@ def _qualify(fold, variant, fold_index, directory):
                         for item in restarts), "matched_ar_variant_training_fit_contract")
         fit_path = directory / "fit.private.json"
         write(fit_path, {"selected": asdict(report), "restarts": restarts})
-        row["fit_sha256"] = original.sha(fit_path)
-        row["fit_seconds"] = perf_counter() - started
+        row.update(
+            fit_sha256=original.sha(fit_path),
+            fit_seconds=perf_counter() - started,
+            failed_restarts=sum(item["status"] == "failed" for item in restarts),
+            selected_em_iterations=int(report.metrics["em_iteration_count"]),
+            selected_rejected_em_updates=int(report.metrics["em_rejected_m_step_count"]),
+            selected_first_fit_warning=next(iter(report.warnings), None),
+        )
 
         phase = "sampler"
         state = MatchedARVariant(variant, fold.transform, model)
@@ -224,6 +269,13 @@ def _qualify(fold, variant, fold_index, directory):
         row["model_sha256"] = state_sha
         saved, _ = original.pinned_json(path, state_sha)
         restored = MatchedARVariant.from_dict(saved)
+        if variant == "frozen_cap_ar":
+            phase = "coefficient_parity"
+            row["one_state_coefficient_parity"] = _one_state_coefficient_parity(
+                fold.accepted_one_state.model, restored.model,
+            )
+            require(row["one_state_coefficient_parity"]["passed"], "matched_ar_variant_one_state_coefficient_parity")
+        phase = "sampler"
         sample_args = {"sample_count": SAMPLE_COUNT, "seed": fold.identity["sampling_seed"]}
         draws = restored.sample(fold.validation_features, fold.validation_offsets, **sample_args)
         require(np.array_equal(draws, state.sample(fold.validation_features, fold.validation_offsets, **sample_args)),
@@ -232,13 +284,36 @@ def _qualify(fold, variant, fold_index, directory):
             status="qualified" if report.metrics["em_converged"] == 1.0 else "fit_not_converged",
             validation_draw_shape=list(draws.shape),
             validation_draw_sha256=hashlib.sha256(np.asarray(draws, dtype="<f8").tobytes()).hexdigest(),
-            failed_restarts=sum(item["status"] == "failed" for item in restarts),
         )
     except (ValueError, ArithmeticError, np.linalg.LinAlgError) as error:
         row.update(status=phase + "_failed", error_type=type(error).__name__, detail_private=str(error))
     row["wall_seconds"] = perf_counter() - started
     write(directory / "qualification.private.json", row)
     return row
+
+
+def _planner_admission(rows, fold_count):
+    admission = {}
+    for variant in CONFIGS:
+        arm = [row for row in rows if row["variant"] == variant]
+        qualified = sum(row["status"] == "qualified" for row in arm)
+        unavailable = [row["fold_id"] for row in arm if "failed_restarts" not in row]
+        failed = sum(row.get("failed_restarts", 0) for row in arm)
+        reasons = []
+        if qualified != fold_count:
+            reasons.append("incomplete_fold_qualification")
+        if unavailable:
+            reasons.append("restart_table_unavailable")
+        if failed:
+            reasons.append("failed_restarts")
+        admission[variant] = {
+            "status": "ineligible" if reasons else "eligible",
+            "qualified_folds": qualified,
+            "reported_failed_restarts": failed,
+            "folds_without_restart_table": unavailable,
+            "reasons": reasons,
+        }
+    return admission
 
 
 def train(request, approved_plan_sha256):
@@ -254,30 +329,54 @@ def train(request, approved_plan_sha256):
         _recheck(request, plan, native, evidence_state)
         authorization = {
             "contract_revision": REVISION,
+            "approval_revision": plan["approval_revision"],
             "approved_plan_sha256": approved_plan_sha256,
             "scope": PROTOCOL["scope"],
             "new_real_fit_authorized": True,
-            "original_final_outcomes_consumed_and_excluded_from_fit_configuration_and_selection": True,
+            "owner_statement": plan["owner_statement"],
             "excluded_original_final_outings": plan["excluded_original_final_outings"],
         }
-        _claim(request, plan, approved_plan_sha256, authorization)
+        claim = _claim(request, plan, approved_plan_sha256, authorization)
         rows = []
-        for index, fold in enumerate(folds):
-            for variant in CONFIGS:
-                print(f"Fitting {variant}, development fold {index + 1} of {len(folds)}.", flush=True)
-                directory = request.output / fold.identity["fold"]["fold_id"] / variant
-                directory.mkdir(parents=True, mode=0o700, exist_ok=False)
-                rows.append(_qualify(fold, variant, index, directory))
-        _recheck(request, plan, native, evidence_state)
-        require(original.sha(request.output / PLAN) == approved_plan_sha256, "matched_ar_variant_plan_changed")
-        report = {"status": COMPLETE, "scope": PROTOCOL["scope"], "source": plan["source"],
-                  "approved_plan_sha256": approved_plan_sha256,
-                  "authorization_sha256": original.sha(request.output / AUTHORIZATION),
-                  "qualified_folds": {variant: sum(row["variant"] == variant and row["status"] == "qualified"
-                                                  for row in rows) for variant in CONFIGS},
-                  "total_development_folds": len(folds), "fold_results": rows,
-                  "accepted_models_refitted": False, "final_evaluation_performed": False,
-                  "planner_selection_performed": False}
-        write(request.output / RESULT, report)
-        package(request.result_zip, [(request.output, "matched_ar_variants")])
+        phase = "record_authorization"
+        active = None
+        try:
+            write(request.output / CLAIM, claim)
+            write(request.output / AUTHORIZATION, authorization)
+            phase = "fit_and_probe"
+            for index, fold in enumerate(folds):
+                for variant in CONFIGS:
+                    active = {"fold_id": fold.identity["fold"]["fold_id"], "variant": variant}
+                    print(f"Fitting {variant}, development fold {index + 1} of {len(folds)}.", flush=True)
+                    directory = request.output / active["fold_id"] / variant
+                    directory.mkdir(parents=True, mode=0o700, exist_ok=False)
+                    rows.append(_qualify(fold, variant, index, directory))
+            phase = "verify_and_package"
+            active = None
+            _recheck(request, plan, native, evidence_state)
+            require(original.sha(request.output / PLAN) == approved_plan_sha256, "matched_ar_variant_plan_changed")
+            admission = _planner_admission(rows, len(folds))
+            report = {
+                "status": COMPLETE, "scope": PROTOCOL["scope"], "source": plan["source"],
+                "approved_plan_sha256": approved_plan_sha256,
+                "authorization_sha256": original.sha(request.output / AUTHORIZATION),
+                "qualified_folds": {variant: row["qualified_folds"] for variant, row in admission.items()},
+                "planner_admission": admission,
+                "total_development_folds": len(folds), "fold_results": rows,
+                "accepted_models_refitted": False, "final_evaluation_performed": False,
+                "planner_selection_performed": False,
+            }
+            write(request.output / RESULT, report)
+            package(request.result_zip, [(request.output, "matched_ar_variants")])
+        except (Exception, KeyboardInterrupt, SystemExit) as error:
+            write(request.output / AFTER_CLAIM_FAILURE, {
+                "status": "failed_preserve_attempt",
+                "approved_plan_sha256": approved_plan_sha256,
+                "phase": phase,
+                "active_fit": active,
+                "completed_fold_results": rows,
+                "error_type": type(error).__name__,
+                "detail_private": str(error),
+            })
+            raise
     return report

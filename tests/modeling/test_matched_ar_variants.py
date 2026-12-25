@@ -7,7 +7,7 @@ import numpy as np
 
 from lane_residuals.modeling import matched_ar_variants as variants
 from lane_residuals.modeling.aiohmm import AutoregressiveInputOutputHMM
-from lane_residuals.modeling.matched_one_state_ar import CONFIGURATION, padded_blocks
+from lane_residuals.modeling.matched_one_state_ar import CONFIGURATION, fit_one_state_ar, padded_blocks
 from tests.modeling.test_matched_one_state_ar import base, block
 
 
@@ -33,6 +33,18 @@ class MatchedARVariantTests(unittest.TestCase):
         self.assertEqual(switching.convergence_tolerance, 1e-3)
         self.assertTrue(self.states["two_state_aiohmm"].model.has_latent_state_switching)
         self.assertFalse(self.states["frozen_cap_ar"].model.has_latent_state_switching)
+
+    def test_frozen_cap_is_a_covariance_variant_of_the_accepted_one_state_fit(self):
+        accepted, _ = fit_one_state_ar(base(160), [block(rows=160)])
+        old, new = accepted.model, self.states["frozen_cap_ar"].model
+        np.testing.assert_array_equal(new.emission_coefficients, old.emission_coefficients)
+        np.testing.assert_array_equal(new.autoregressive_coefficients, old.autoregressive_coefficients)
+        np.testing.assert_array_equal(new.to_dict()["initial_emission_coefficients"],
+                                      old.to_dict()["initial_emission_coefficients"])
+        innovation = old.covariances[0]
+        self.assertGreater(np.linalg.eigvalsh(innovation)[0], 1e-5)
+        np.testing.assert_allclose(new.covariances[0], 0.85 * innovation + 0.15 * np.diag(np.diag(innovation)),
+                                   atol=1e-12, rtol=0)
 
     def test_roundtrip_free_running_draws_preserve_causality_and_resets(self):
         conditions = np.zeros((12, 6))

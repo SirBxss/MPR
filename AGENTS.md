@@ -1,10 +1,25 @@
 # MPR agent instructions
 
+## Current handoff — 25 December 2026
+
+Start with [current project status](docs/current_status.md), the
+[experiment register](docs/mpr_experiment_register.md) and the
+[matched AR qualification runbook](docs/matched_ar_variants.md).
+PR #77 qualifies the historical frozen-cap AR covariance variant and
+two-state AIOHMM on the original seven development folds. The review
+correction makes the owner statement and the all-fold eligibility rule
+part of the approved plan. The owner fits are pending. Obtain review
+and CI on the corrected head, then use its runner to prepare and approve
+a fresh plan. Preserve any prior plan, claim and failure receipt.
+
 ## Implementation documentation
 
-Keep the root README, the affected runbook and this handoff in sync with
-each implementation. Record the current entry point, owner steps,
-verified status and next decision in those files and the delivery README.
+Refresh the dates and current sections at the top of the root README,
+this handoff and `docs/current_status.md` in every implementation PR.
+Update them when review, merge or a result changes the next step. Record
+the current entry point, owner steps, verified status and next decision
+in the affected runbook and delivery README. Verify these entries in the
+PR branch before handing it to the owner.
 Update [the experiment register](docs/mpr_experiment_register.md) when a
 study is planned, run, corrected or interpreted. Update the private
 `MPR_planner_experiment_register.private.md` with the run evidence,
@@ -26,8 +41,9 @@ Use the [matched AR variant workflow](docs/matched_ar_variants.md) to
 qualify frozen-cap AR and two-state AIOHMM on the frozen development
 folds. The fixed recipes reuse training transforms and select restarts
 on training likelihood. The free-running probe takes original
-development validation conditions and resets. Record every failed or
-nonconverged fold before planning the full-roster comparison.
+development validation conditions and resets. Qualify seven folds with
+zero failed starts before admitting either variant to the planner study.
+Record failed or nonconverged arms in the full-roster comparison.
 Preserve the Stage 1 and Stage 2 scans, solver, a2 objective and nominal
 gates. The existing budget result covers two methods. New real fits need
 a reviewed authorization that records the consumed outcomes and confirms

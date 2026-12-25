@@ -1,6 +1,6 @@
 # Minimal Path-Residual Model (MPR)
 
-## Current research step
+## Current implementation — 25 December 2026
 
 We compare how lane-residual models select planner weights and how the
 quality of those choices changes with the number of labelled outings.
@@ -14,9 +14,19 @@ is a descriptive result for two outings, both now consumed as holdouts.
 A separate development pilot compared whole-outing budgets for one-state
 AR and intact windows. The next step is to qualify the remaining models
 on the frozen development benchmark before the all-model budget comparison.
-The [matched AR variant workflow](docs/matched_ar_variants.md) is the
-candidate for frozen-cap AR and two-state AIOHMM. Prepare the development
-plan, then approve its digest for the real fit after review and CI.
+PR #77 adds [matched AR qualification](docs/matched_ar_variants.md) for
+the frozen-cap AR covariance variant and two-state AIOHMM. The review
+correction seals the owner statement and the planner eligibility rule.
+Development fits on the owner archives are pending.
+
+1. Verify the corrected PR through independent review and CI, then merge.
+2. With the corrected runner, use `run_fit.sh prepare`. Read the sealed
+   owner statement and eligibility rule. Use `run_fit.sh train` and
+   approve the newly printed plan digest only if the statement is accurate.
+3. Keep the outcome for both variants. Each needs seven qualified folds
+   and zero failed starts to enter the matched planner comparison. Carry
+   every ineligible variant forward as a recorded outcome.
+
 Keep the original lock in place for development replay. A new independent
 observed study needs a reviewed cohort and registry amendment before
 locking a fresh cohort that excludes the scored recordings and their
@@ -26,7 +36,12 @@ linked outings. Bind the new lock before calibration selection.
 - [Matched-budget protocol](docs/a2_matched_budget_validation.md)
 - [Current project status](docs/current_status.md)
 
-## Historical 28 November 2026 repeated steering-rate budget support
+## Earlier implementations
+
+These checkpoints retain the instructions and results from their dates.
+Use the current implementation and its runbook for the active steps.
+
+### Historical 28 November 2026 repeated steering-rate budget support
 
 The steering-rate design is complete. The
 [common-support check](docs/a2_repeated_budget_support.md) tests whether
