@@ -1,18 +1,17 @@
 # Current project status
 
-## Current handoff — 25 December 2026
+## Current handoff — 26 December 2026
 
-PR #77 implements the [matched AR qualification](matched_ar_variants.md).
-Its review correction binds a visible owner statement to the plan digest,
-checks frozen-cap coefficients against the accepted one-state fit and
-publishes fold outcomes and planner eligibility. The original source
-passed CI. The correction needs its own review and CI. The owner has
-yet to run the corrected development workflow.
+PR #77 merged after review and exact-head CI. The owner completed the
+sealed [matched AR qualification](matched_ar_variants.md) and its private
+result was verified. Use the recorded admission decision for each arm
+and keep the original attempt available.
 
-After merge, run `prepare` with the corrected runner. Confirm the
-statement and eligibility rule before approving the new plan digest for
-`train`. Record both variants, their seven-fold results and failed-start
-diagnostics before deciding which variants can proceed to planner scoring.
+The next step is the matched development planner comparison. Freeze the
+roster, recover the original benchmarks for the previously accepted arms
+and verify the common panel and score before adding any qualified arm.
+Full-development readiness and budget-specific readiness require their
+own evidence.
 
 ## Model coverage and next comparison
 
@@ -28,8 +27,8 @@ separate evidence.
 
 The [experiment register](mpr_experiment_register.md) defines complete
 model coverage for new comparative work, identifies the missing model
-adapters and separates pending checks from completed claims. Qualify
-these variants against the sealed development benchmark. Keep the
+adapters and separates pending checks from completed claims. Use the
+completed fit receipt to record both historical variants. Keep the
 Stage 1 and Stage 2 weights, task and scorer frozen. Keep the original
 lock in place for development replay. Review a new authorization before
 real fits. The broader observed comparison needs a reviewed cohort and

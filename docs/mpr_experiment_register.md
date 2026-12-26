@@ -44,9 +44,9 @@ these checks and preserve the original coverage of historical pilots.
 | One-state AR with permuted draws | Historical temporal response control | Outside the pilot roster |
 | Unconditional Flow Matching | Scored | Pending |
 | Conditional Flow Matching | Scored | Pending |
-| Frozen-cap AR | Historical covariance variant of the accepted one-state AR with the same cap. The strict v0.15.3 gate failed and the v0.15.4 checkpoint used an earlier single-outing cohort. The PR #77 split-matched coefficient and sampler checks await owner execution | Pending budget-specific fit |
+| Frozen-cap AR | Historical covariance variant of the accepted one-state AR with the same cap. The strict v0.15.3 gate failed and the v0.15.4 checkpoint used an earlier single-outing cohort. Use the completed PR #77 private qualification for the successor comparison | Pending budget-specific fit |
 | Time-shuffled frozen development AR | Historical single-outing temporal ordering control | Outside the pilot roster |
-| Two-state AIOHMM | v0.15.0 fits reached occupancy and AR limits, and one selected fit failed convergence. v0.15.2 did not establish a switching benefit. The split-matched fit and free-running probe workflow is implemented, with owner fit evidence pending | Pending |
+| Two-state AIOHMM | v0.15.0 fits reached occupancy and AR limits, and one selected fit failed convergence. v0.15.2 did not establish a switching benefit. Use the completed PR #77 private qualification for the successor comparison | Apply the recorded admission decision |
 | Original three-state AIOHMM | Historical occupancy failure, pending a matched readiness result | Pending matched readiness |
 | Temporally shuffled empirical windows | Outside the Stage 1 and Stage 2 rosters | Development diagnostic implemented. Execution outcome unverified |
 
@@ -82,7 +82,7 @@ subject to a supervisor-visible scope decision. See the
 | Continuous effort and change, Stage 2 | Stage 1 slice replay, gradient parity, joint landscape and independent simulation for the same nine arms | [Stage 2](a2_joint_weights.md) |
 | Matched whole-outing selection | Sealed two-arm development pilot. The original held roster was consumed by PR #75. Independent budget evaluation needs a fresh cohort | [Matched budgets](a2_matched_budget_validation.md) |
 | Held planner comparison, PR #75 | Completed descriptive rate-only versus joint ablation using intact windows for both policy selections. Both scored outings are consumed as holdouts | [Held comparison](a2_held_planner_comparison.md), [custody](a2_blind_handoff.md) |
-| Split-matched AR variant qualification | PR #77 on the original seven development folds. The 25 December review correction seals the owner statement and requires seven qualifying folds and no failed start for planner admission. Owner outcome pending | [Matched AR variant workflow](matched_ar_variants.md) |
+| Split-matched AR variant qualification | PR #77 merged. The owner completed the sealed attempt on the original development folds. Use the private outcome and diagnostics for the matched roster | [Matched AR variant workflow](matched_ar_variants.md) |
 
 ## Eligibility for a new independent evaluation
 
@@ -119,14 +119,14 @@ reporting mode.
 
 ## Next comparison
 
-1. Use the [matched AR variant workflow](matched_ar_variants.md) to
-   qualify the two missing recipes on the frozen development panel. Verify the
-   H100 target, condition schema, fold provenance, original resets, free
-   running draws and fit stability. Record qualified and ineligible arms
-   separately in the full roster with all fold and restart evidence.
-   Check the original arms against the
-   sealed Stage 1 slice and Stage 2 policy scores. Preserve failed or
-   unsupported cases in the result. The legacy matched training commands
+1. Use the completed [matched AR variant qualification](matched_ar_variants.md)
+   to freeze the roster for the matched development comparison. Verify
+   the H100 target, condition schema, fold provenance, original resets and
+   free-running draws. Retain the qualification and restart evidence for
+   every arm. Check the original arms against the sealed Stage 1 slice
+   and Stage 2 policy scores before scoring an additional eligible arm.
+   Preserve failed or unsupported cases in the result.
+   The legacy matched training commands
    attest that the original final outings are unexposed. Preserve those
    authorizations as historical fit evidence. Before a new real fit,
    use a reviewed authorization for the current scope that records the

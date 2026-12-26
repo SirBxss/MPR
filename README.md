@@ -1,6 +1,6 @@
 # Minimal Path-Residual Model (MPR)
 
-## Current implementation — 25 December 2026
+## Current study — 26 December 2026
 
 We compare how lane-residual models select planner weights and how the
 quality of those choices changes with the number of labelled outings.
@@ -12,20 +12,17 @@ The owner completed the held comparison of the frozen Stage 1 rate-only
 and Stage 2 joint policies selected with intact empirical windows. This
 is a descriptive result for two outings, both now consumed as holdouts.
 A separate development pilot compared whole-outing budgets for one-state
-AR and intact windows. The next step is to qualify the remaining models
-on the frozen development benchmark before the all-model budget comparison.
-PR #77 adds [matched AR qualification](docs/matched_ar_variants.md) for
-the frozen-cap AR covariance variant and two-state AIOHMM. The review
-correction seals the owner statement and the planner eligibility rule.
-Development fits on the owner archives are pending.
+AR and intact windows. PR #77 merged and the owner completed the sealed
+[matched AR qualification](docs/matched_ar_variants.md). Use its private
+admission receipt when freezing the model roster for the next matched
+development comparison.
 
-1. Verify the corrected PR through independent review and CI, then merge.
-2. With the corrected runner, use `run_fit.sh prepare`. Read the sealed
-   owner statement and eligibility rule. Use `run_fit.sh train` and
-   approve the newly printed plan digest only if the statement is accurate.
-3. Keep the outcome for both variants. Each needs seven qualified folds
-   and zero failed starts to enter the matched planner comparison. Carry
-   every ineligible variant forward as a recorded outcome.
+1. List every model and baseline with its readiness status and evidence.
+2. Reproduce the accepted Stage 1 and Stage 2 results, then compare the
+   eligible samplers on shared development scenarios under the existing
+   objective and gates. Keep ineligible and unsupported arms in the roster.
+3. Use separate training-only refits on matched whole-outing budgets to
+   measure data efficiency against intact empirical windows.
 
 Keep the original lock in place for development replay. A new independent
 observed study needs a reviewed cohort and registry amendment before
