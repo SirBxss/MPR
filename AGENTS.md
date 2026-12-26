@@ -7,11 +7,13 @@ Start with [current project status](docs/current_status.md), the
 [matched AR qualification runbook](docs/matched_ar_variants.md).
 PR #77 merged and the owner completed the sealed AR variant fit attempt.
 Use the [matched-model comparison](docs/a2_matched_model_roster.md) and
-the verified qualification receipt. Replay the accepted Stage 1 and
-Stage 2 policies and pin one joint catalogue for every selector. Seal
-choices before evaluating a new common intact-window draw bank. Preserve
-the fixed reference and all readiness rows. Budget-specific fits require
-their own training-only calibration and readiness checks.
+the verified qualification receipt. The development comparison ran and
+replayed the accepted Stage 1 and Stage 2 policies. Its private receipt
+records the full roster, including distinct choices after framewise
+shuffling and the same intact-window policy for several learned arms.
+Preserve the frozen choices, fixed reference and all readiness rows.
+Next, review budget-specific training-only calibration and readiness
+checks and secure an independent observed cohort.
 
 ## Implementation documentation
 

@@ -48,7 +48,13 @@ these checks and preserve the original coverage of historical pilots.
 | Time-shuffled frozen development AR | Historical single-outing temporal ordering control | Outside the pilot roster |
 | Two-state AIOHMM | v0.15.0 fits reached occupancy and AR limits, and one selected fit failed convergence. v0.15.2 did not establish a switching benefit. Use the completed PR #77 private qualification for the successor comparison | Apply the recorded admission decision |
 | Original three-state AIOHMM | Historical occupancy failure, pending a matched readiness result | Pending matched readiness |
-| Temporally shuffled empirical windows | Outside the Stage 1 and Stage 2 rosters | Development diagnostic implemented. Execution outcome unverified |
+| Temporally shuffled empirical windows | Outside the Stage 1 and Stage 2 rosters. Scored in the matched development comparison | Earlier budget supplement receipt outstanding |
+
+The completed matched development comparison scores all 15 eligible
+selectors and the fixed reference. It records the two-state AIOHMM
+qualification stop and the missing matched qualification for the
+historical three-state arm. The private companion holds the arm-level
+comparison and the preserved attempt ledger.
 
 The one-state AIOHMM adapter implements a conditional AR law. It
 has no latent switching and counts once. Earlier Gaussian implementations,
@@ -83,7 +89,7 @@ subject to a supervisor-visible scope decision. See the
 | Matched whole-outing selection | Sealed two-arm development pilot. The original held roster was consumed by PR #75. Independent budget evaluation needs a fresh cohort | [Matched budgets](a2_matched_budget_validation.md) |
 | Held planner comparison, PR #75 | Completed descriptive rate-only versus joint ablation using intact windows for both policy selections. Both scored outings are consumed as holdouts | [Held comparison](a2_held_planner_comparison.md), [custody](a2_blind_handoff.md) |
 | Split-matched AR variant qualification | PR #77 merged. The owner completed the sealed attempt on the original development folds. Use the private outcome and diagnostics for the matched roster | [Matched AR variant workflow](matched_ar_variants.md) |
-| Matched development planner comparison | Shared nominal-gated joint catalogue on the original Stage 2 panel. Replays historical choices and compares the eligible roster with intact windows and the fixed policy on one common draw bank | [Matched-model protocol](a2_matched_model_roster.md) |
+| Matched development planner comparison | Completed. Reproduced historical choices and scores. The matched common-bank comparison found shared choices and sensitivity to shuffling intact windows. Uses simulated draws on the original Stage 2 training panel | [Matched-model protocol](a2_matched_model_roster.md), private companion |
 
 ## Eligibility for a new independent evaluation
 

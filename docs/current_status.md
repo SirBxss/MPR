@@ -8,11 +8,13 @@ result was verified. Use the recorded admission decision for each arm
 and keep the original attempt available.
 
 The [matched development planner comparison](a2_matched_model_roster.md)
-replays the accepted policies and compares eligible samplers on a common
-joint catalogue and fresh intact-window bank. The roster includes the
-fixed controller and records the admission status of unavailable arms.
-Full-development readiness and budget-specific readiness require their
-own evidence.
+completed with the accepted policy replay, shared joint catalogue and a
+fresh intact-window bank. Some learned samplers matched the empirical
+window choice. The empirical-window shuffle changed the choice and
+increased the loss on the intact bank. The fixed controller was scored
+and both AIOHMM readiness outcomes were retained. See the private
+experiment register for the exact results. Full-development readiness
+and budget-specific readiness require their own evidence.
 
 ## Model coverage and next comparison
 

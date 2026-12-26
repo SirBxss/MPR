@@ -64,6 +64,18 @@ runtime identities. Keep the approved cohort and catalogue available
 throughout selection and evaluation. Use a fresh private output
 directory and preserve failures and original receipts.
 
+## Completed development comparison
+
+The original policy and score replays passed. The one-state AR,
+frozen-cap AR and conditional Flow Matching selected the same policy as
+intact empirical windows. Framewise shuffling of the empirical windows
+changed the chosen weights and raised loss on the common intact-window
+bank. The private experiment register gives scores and paired simulation
+errors for every available arm, along with the two AIOHMM readiness
+outcomes. These results concern the original development fold.
+
+## Next study
+
 The next data-efficiency study needs budget-specific fits for each
 eligible law and observed evaluation on fresh independent outings.
 Measure whether a method at a lower budget reaches the full-budget
