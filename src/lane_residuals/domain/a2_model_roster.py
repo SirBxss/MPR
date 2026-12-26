@@ -10,6 +10,7 @@ from .artifact_registry import require
 from .temporal_planner_pilot import permute_draws
 
 REVISION = "a2-matched-model-roster-v1"
+SCOPE = rate.SCOPE
 REFERENCE = "empirical_windows"
 FIXED = "fixed_reference_controller"
 EVALUATION_SEED = 193407
@@ -20,7 +21,7 @@ SELECTORS = (*rate.ARMS, *EXTRA_ARMS)
 ROSTER = (*SELECTORS, FIXED, "two_state_aiohmm", "three_state_aiohmm")
 PROTOCOL = {
     "revision": REVISION,
-    "scope": rate.SCOPE,
+    "scope": SCOPE,
     "roster": list(ROSTER),
     "selectors": list(SELECTORS),
     "fixed_reference_policy": list(joint.BASE_POINT),

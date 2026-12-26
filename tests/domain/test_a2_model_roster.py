@@ -1,5 +1,8 @@
 """Matched control invariants and paired policy scoring across the full roster."""
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
 import numpy as np
@@ -8,7 +11,9 @@ from lane_residuals.domain import a2_budget_pilot as pilot, a2_matched_budget as
 from lane_residuals.domain import a2_continuous_rate as rate, a2_model_roster as study, planner_parameter_selection as a2
 from lane_residuals.domain.a2_joint_dynamics import native_config
 from lane_residuals.domain.artifact_registry import RegistryError
+from lane_residuals.io import development_experiment as original
 from lane_residuals.workflows import a2_model_roster as workflow
+from lane_residuals.workflows.locked_development_export import write
 from tests.domain.test_a2_matched_budget import SOLVERS
 from tests.io.parameter_selection_fixture import frozen_family
 
@@ -72,6 +77,29 @@ class ModelRosterTests(unittest.TestCase):
         for changed in ({"python": "3.13.1"}, {"numpy": "2.3.0"}):
             with self.assertRaisesRegex(RegistryError, "replay_runtime"):
                 workflow._check_runtime({**pinned, **changed}, pinned)
+
+    def test_choice_seal_covers_roster_and_evaluation_inputs(self):
+        admission = {"frozen_cap_ar": {"status": "eligible"}, "two_state_aiohmm": {"status": "ineligible"}}
+        stage1, stage2 = "1" * 64, "2" * 64
+        with TemporaryDirectory() as temporary:
+            path = Path(temporary) / workflow.CHOICES
+            core = SimpleNamespace(output=path.parent, watched={}, identity={"fixture": True},
+                                   qualification=SimpleNamespace(admission=admission))
+            report = {"status": workflow.FROZEN, "scope": study.PROTOCOL["scope"],
+                      "stage1_evaluation_sha256": stage1, "stage2_evaluation_sha256": stage2,
+                      "identity": core.identity, "protocol": study.PROTOCOL, "roster": study.roster(admission),
+                      "evaluation_draws_generated": False, "held_archive_opened": False,
+                      "catalogue": [[0., 0.]], "selections": {
+                          name: {"status": "selected", "candidate": 0, "coordinates": [0., 0.]}
+                          for name in study.SELECTORS}}
+            write(path, report)
+            pin = original.sha(path)
+            self.assertEqual(tuple(workflow._read_choices(core, pin, stage1, stage2)[1]), study.SELECTORS)
+            with self.assertRaisesRegex(RegistryError, "sealed_choices_required"):
+                workflow._read_choices(core, pin, stage1, "3" * 64)
+            path.write_bytes(original.encoded({**report, "evaluation_draws_generated": True}))
+            with self.assertRaisesRegex(RegistryError, "sealed_choices_required"):
+                workflow._read_choices(core, original.sha(path), stage1, stage2)
 
 
 if __name__ == "__main__":
