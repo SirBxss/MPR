@@ -1,6 +1,20 @@
 # Current project status
 
-## Current model coverage and next comparison
+## Current handoff — 25 December 2026
+
+PR #77 implements the [matched AR qualification](matched_ar_variants.md).
+Its review correction binds a visible owner statement to the plan digest,
+checks frozen-cap coefficients against the accepted one-state fit and
+publishes fold outcomes and planner eligibility. The original source
+passed CI. The correction needs its own review and CI. The owner has
+yet to run the corrected development workflow.
+
+After merge, run `prepare` with the corrected runner. Confirm the
+statement and eligibility rule before approving the new plan digest for
+`train`. Record both variants, their seven-fold results and failed-start
+diagnostics before deciding which variants can proceed to planner scoring.
+
+## Model coverage and next comparison
 
 The owner completed PR #75's held planner comparison using the approved
 plan and shared evaluation claim. It is descriptive for the scored
@@ -564,9 +578,7 @@ review/run matched flow experiments; freeze comparison and authorized held-out
 evaluation; conduct planner-level assessment. More downloads are separate future
 intake, not automatically admitted or needed for this implementation.
 
-Last updated: 2026-10-24. This is the first file a new agent should read after
-`AGENTS.md`. Update it whenever implementation, review, merge state, or the
-critical path changes.
+This checkpoint records the status on 24 October 2026.
 
 ## Historical 2026-10-23 accepted Gaussian operation; matched memory candidate
 
