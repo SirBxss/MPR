@@ -13,14 +13,15 @@ and Stage 2 joint policies selected with intact empirical windows. This
 is a descriptive result for two outings, both now consumed as holdouts.
 A separate development pilot compared whole-outing budgets for one-state
 AR and intact windows. PR #77 merged and the owner completed the sealed
-[matched AR qualification](docs/matched_ar_variants.md). Use its private
-admission receipt when freezing the model roster for the next matched
-development comparison.
+[matched AR qualification](docs/matched_ar_variants.md). The
+[matched development comparison](docs/a2_matched_model_roster.md)
+uses the recorded admission, a shared policy catalogue and fresh
+intact-window draws on the original Stage 2 panel.
 
-1. List every model and baseline with its readiness status and evidence.
-2. Reproduce the accepted Stage 1 and Stage 2 results, then compare the
-   eligible samplers on shared development scenarios under the existing
-   objective and gates. Keep ineligible and unsupported arms in the roster.
+1. Use the matched-model runner's `select` phase to replay the original
+   policies and freeze choices for every eligible selector.
+2. Use `evaluate` to score the frozen policies on one common intact-window
+   bank. The result retains every readiness row and the fixed controller.
 3. Use separate training-only refits on matched whole-outing budgets to
    measure data efficiency against intact empirical windows.
 

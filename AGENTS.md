@@ -6,12 +6,12 @@ Start with [current project status](docs/current_status.md), the
 [experiment register](docs/mpr_experiment_register.md) and the
 [matched AR qualification runbook](docs/matched_ar_variants.md).
 PR #77 merged and the owner completed the sealed AR variant fit attempt.
-Use the verified admission decisions from the private owner receipt.
-Keep its plan, claim, model states and fit diagnostics together. Prepare
-the matched development comparison by freezing the full roster and
-replaying the accepted Stage 1 and Stage 2 results. Score eligible
-samplers and retain an explicit status for every other arm. Budget-specific
-fits require their own training-only calibration and readiness checks.
+Use the [matched-model comparison](docs/a2_matched_model_roster.md) and
+the verified qualification receipt. Replay the accepted Stage 1 and
+Stage 2 policies and pin one joint catalogue for every selector. Seal
+choices before evaluating a new common intact-window draw bank. Preserve
+the fixed reference and all readiness rows. Budget-specific fits require
+their own training-only calibration and readiness checks.
 
 ## Implementation documentation
 

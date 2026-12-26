@@ -83,6 +83,7 @@ subject to a supervisor-visible scope decision. See the
 | Matched whole-outing selection | Sealed two-arm development pilot. The original held roster was consumed by PR #75. Independent budget evaluation needs a fresh cohort | [Matched budgets](a2_matched_budget_validation.md) |
 | Held planner comparison, PR #75 | Completed descriptive rate-only versus joint ablation using intact windows for both policy selections. Both scored outings are consumed as holdouts | [Held comparison](a2_held_planner_comparison.md), [custody](a2_blind_handoff.md) |
 | Split-matched AR variant qualification | PR #77 merged. The owner completed the sealed attempt on the original development folds. Use the private outcome and diagnostics for the matched roster | [Matched AR variant workflow](matched_ar_variants.md) |
+| Matched development planner comparison | Shared nominal-gated joint catalogue on the original Stage 2 panel. Replays historical choices and compares the eligible roster with intact windows and the fixed policy on one common draw bank | [Matched-model protocol](a2_matched_model_roster.md) |
 
 ## Eligibility for a new independent evaluation
 
@@ -119,13 +120,12 @@ reporting mode.
 
 ## Next comparison
 
-1. Use the completed [matched AR variant qualification](matched_ar_variants.md)
-   to freeze the roster for the matched development comparison. Verify
-   the H100 target, condition schema, fold provenance, original resets and
-   free-running draws. Retain the qualification and restart evidence for
-   every arm. Check the original arms against the sealed Stage 1 slice
-   and Stage 2 policy scores before scoring an additional eligible arm.
-   Preserve failed or unsupported cases in the result.
+1. Run the [matched development comparison](a2_matched_model_roster.md)
+   using the completed [qualification](matched_ar_variants.md). Verify the
+   H100 fold provenance and original simulated banks. Check the original
+   arms against the sealed Stage 1 slice and Stage 2 policy scores. Seal
+   choices and preserve the failed or unsupported rows before scoring
+   one common intact-window bank.
    The legacy matched training commands
    attest that the original final outings are unexposed. Preserve those
    authorizations as historical fit evidence. Before a new real fit,

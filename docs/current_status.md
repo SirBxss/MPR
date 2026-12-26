@@ -7,9 +7,10 @@ sealed [matched AR qualification](matched_ar_variants.md) and its private
 result was verified. Use the recorded admission decision for each arm
 and keep the original attempt available.
 
-The next step is the matched development planner comparison. Freeze the
-roster, recover the original benchmarks for the previously accepted arms
-and verify the common panel and score before adding any qualified arm.
+The [matched development planner comparison](a2_matched_model_roster.md)
+replays the accepted policies and compares eligible samplers on a common
+joint catalogue and fresh intact-window bank. The roster includes the
+fixed controller and records the admission status of unavailable arms.
 Full-development readiness and budget-specific readiness require their
 own evidence.
 
