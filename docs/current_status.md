@@ -1,6 +1,6 @@
 # Current project status
 
-## Current handoff — 26 December 2026
+## Current handoff — 27 December 2026
 
 PR #77 merged after review and exact-head CI. The owner completed the
 sealed [matched AR qualification](matched_ar_variants.md) and its private
@@ -8,13 +8,12 @@ result was verified. Use the recorded admission decision for each arm
 and keep the original attempt available.
 
 The [matched development planner comparison](a2_matched_model_roster.md)
-completed with the accepted policy replay, shared joint catalogue and a
-fresh intact-window bank. Some learned samplers matched the empirical
-window choice. The empirical-window shuffle changed the choice and
-increased the loss on the intact bank. The fixed controller was scored
-and both AIOHMM readiness outcomes were retained. See the private
-experiment register for the exact results. Full-development readiness
-and budget-specific readiness require their own evidence.
+is complete. The replay repeated the Stage 1 rate search and verified
+the sealed Stage 2 choices and scores. The matched comparison used a
+shared joint catalogue and fresh simulated draws from the original
+development donors. The private experiment register records the
+results and model readiness. Full-development readiness and
+budget-specific readiness require their own evidence.
 
 ## Model coverage and next comparison
 
@@ -29,13 +28,14 @@ windows remains a development pilot. Preserve the two results as
 separate evidence.
 
 The [experiment register](mpr_experiment_register.md) defines complete
-model coverage for new comparative work, identifies the missing model
-adapters and separates pending checks from completed claims. Use the
-completed fit receipt to record both historical variants. Keep the
-Stage 1 and Stage 2 weights, task and scorer frozen. Keep the original
-lock in place for development replay. Review a new authorization before
-real fits. The broader observed comparison needs a reviewed cohort and
-registry amendment before building an independent holdout.
+model coverage for new comparative work, identifies missing evidence
+and separates pending checks from completed claims. Add the workflow
+regression for selection, sealing and common-bank scoring before
+reusing the comparator on new budget fits. Use the Stage 1 and Stage 2
+task and scorer and retain the original lock for replay. Review a new
+authorization before real fits. The broader observed comparison needs
+a reviewed cohort and registry amendment before locking a successor
+holdout.
 
 - [Held-out planner comparison](a2_held_planner_comparison.md)
 - [Blind archive handoff](a2_blind_handoff.md)

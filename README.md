@@ -1,6 +1,6 @@
 # Minimal Path-Residual Model (MPR)
 
-## Current study — 26 December 2026
+## Current study — 27 December 2026
 
 We compare how lane-residual models select planner weights and how the
 quality of those choices changes with the number of labelled outings.
@@ -16,15 +16,15 @@ AR and intact windows. PR #77 merged and the owner completed the sealed
 [matched AR qualification](docs/matched_ar_variants.md). The
 [matched development comparison](docs/a2_matched_model_roster.md)
 uses the recorded admission, a shared policy catalogue and fresh
-intact-window draws on the original Stage 2 panel. The development run
-completed. Several learned samplers selected the intact-window policy,
-and shuffling the empirical windows changed its selection. The private
-experiment register records the full comparison and its limits.
+intact-window draws from the Stage 2 development donors. The comparison
+is complete. The private experiment register records the per-arm
+results, readiness decisions and paired simulation uncertainty.
 
-1. Reproduce the development comparison with the matched-model runner.
-   The runbook gives the `select` and `evaluate` phases.
-2. Record the full roster and the result digest in the private register.
-3. Use separate training-only refits on matched whole-outing budgets to
+1. Use the completed comparison and its sealed evidence. The runbook
+   gives the `select` and `evaluate` phases for reproduction.
+2. Verify a fresh independent observed cohort and freeze the budget
+   comparison's target and inference rules.
+3. Use training-only refits on matched whole-outing budgets to
    measure data efficiency against intact empirical windows.
 
 Keep the original lock in place for development replay. A new independent

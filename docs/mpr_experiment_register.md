@@ -29,32 +29,32 @@ serve a whole comparison once. A controlled ablation with a fixed
 sampler answers the stated component question. Record the scope of
 these checks and preserve the original coverage of historical pilots.
 
-| Model or baseline | Stage 1 and Stage 2 coverage | Whole-outing budget pilot coverage |
-| --- | --- | --- |
-| Zero disturbance | Scored as a control | Pending as a fixed policy control |
-| Fixed reference controller | Fixed-default comparator scored in the original a2 benchmark | Pending as a fixed policy comparator |
-| Frame empirical | Scored | Pending |
-| Intact empirical windows | Scored | Scored |
-| Unconditional Gaussian | Scored with the matched H100 sampler | Pending |
-| Conditional Gaussian | Scored with the matched H100 sampler | Pending |
-| Diagonal Gaussian | Historical spatial covariance control, pending matched sequence qualification | Outside the pilot roster |
-| Stationary AR | Scored | Pending |
-| One-state conditional AR | Scored | Scored |
-| Stationary AR with permuted draws | Historical temporal response control | Outside the pilot roster |
-| One-state AR with permuted draws | Historical temporal response control | Outside the pilot roster |
-| Unconditional Flow Matching | Scored | Pending |
-| Conditional Flow Matching | Scored | Pending |
-| Frozen-cap AR | Historical covariance variant of the accepted one-state AR with the same cap. The strict v0.15.3 gate failed and the v0.15.4 checkpoint used an earlier single-outing cohort. Use the completed PR #77 private qualification for the successor comparison | Pending budget-specific fit |
-| Time-shuffled frozen development AR | Historical single-outing temporal ordering control | Outside the pilot roster |
-| Two-state AIOHMM | v0.15.0 fits reached occupancy and AR limits, and one selected fit failed convergence. v0.15.2 did not establish a switching benefit. Use the completed PR #77 private qualification for the successor comparison | Apply the recorded admission decision |
-| Original three-state AIOHMM | Historical occupancy failure, pending a matched readiness result | Pending matched readiness |
-| Temporally shuffled empirical windows | Outside the Stage 1 and Stage 2 rosters. Scored in the matched development comparison | Earlier budget supplement receipt outstanding |
+| Model or baseline | Stage 1 and Stage 2 coverage | Whole-outing budget pilot coverage | Matched development comparison |
+| --- | --- | --- | --- |
+| Zero disturbance | Scored as a control | Pending as a fixed policy control | Scored |
+| Fixed reference controller | Fixed-default comparator scored in the original a2 benchmark | Pending as a fixed policy comparator | Scored |
+| Frame empirical | Scored | Pending | Scored |
+| Intact empirical windows | Scored | Scored | Scored as the reference |
+| Unconditional Gaussian | Scored with the matched H100 sampler | Pending | Scored |
+| Conditional Gaussian | Scored with the matched H100 sampler | Pending | Scored |
+| Diagonal Gaussian | Historical spatial covariance control | Outside the pilot roster | Scored as a spatial covariance control |
+| Stationary AR | Scored | Pending | Scored |
+| One-state conditional AR | Scored | Scored | Scored |
+| Stationary AR with permuted draws | Historical temporal response control | Outside the pilot roster | Scored as a framewise permutation control |
+| One-state AR with permuted draws | Historical temporal response control | Outside the pilot roster | Scored as a framewise permutation control |
+| Unconditional Flow Matching | Scored | Pending | Scored |
+| Conditional Flow Matching | Scored | Pending | Scored |
+| Frozen-cap AR | Historical covariance variant of the accepted one-state AR with the same cap | Pending budget-specific fit | PR #77 qualification governs admission |
+| Time-shuffled frozen development AR | Historical single-outing temporal ordering control | Outside the pilot roster | Historical checkpoint |
+| Matched frozen-cap AR with within-sequence frame shuffle | Outside the Stage 1 and Stage 2 rosters | Outside the pilot roster | Ordering control of the PR #77 fold state |
+| Two-state AIOHMM | Historical v0.15.0 and v0.15.2 fit and switching studies | Apply the recorded admission decision | Readiness recorded from PR #77 |
+| Original three-state AIOHMM | Historical occupancy failure | Pending matched readiness | Historical readiness row |
+| Temporally shuffled empirical windows | Outside the Stage 1 and Stage 2 rosters | Earlier budget supplement receipt outstanding | Scored as a framewise permutation control |
 
-The completed matched development comparison scores all 15 eligible
-selectors and the fixed reference. It records the two-state AIOHMM
-qualification stop and the missing matched qualification for the
-historical three-state arm. The private companion holds the arm-level
-comparison and the preserved attempt ledger.
+Preserve the v0.15.3 frozen-cap qualification stop and the v0.15.4
+checkpoint from the earlier single-outing cohort. The PR #77 result
+uses the matched development folds. The private companion holds the
+matched policy scores, readiness outcomes and preserved attempt ledger.
 
 The one-state AIOHMM adapter implements a conditional AR law. It
 has no latent switching and counts once. Earlier Gaussian implementations,
@@ -89,7 +89,7 @@ subject to a supervisor-visible scope decision. See the
 | Matched whole-outing selection | Sealed two-arm development pilot. The original held roster was consumed by PR #75. Independent budget evaluation needs a fresh cohort | [Matched budgets](a2_matched_budget_validation.md) |
 | Held planner comparison, PR #75 | Completed descriptive rate-only versus joint ablation using intact windows for both policy selections. Both scored outings are consumed as holdouts | [Held comparison](a2_held_planner_comparison.md), [custody](a2_blind_handoff.md) |
 | Split-matched AR variant qualification | PR #77 merged. The owner completed the sealed attempt on the original development folds. Use the private outcome and diagnostics for the matched roster | [Matched AR variant workflow](matched_ar_variants.md) |
-| Matched development planner comparison | Completed. Reproduced historical choices and scores. The matched common-bank comparison found shared choices and sensitivity to shuffling intact windows. Uses simulated draws on the original Stage 2 training panel | [Matched-model protocol](a2_matched_model_roster.md), private companion |
+| Matched development planner comparison | Completed. Repeated the Stage 1 rate search and verified the sealed Stage 2 choices and scores. Evaluated the roster on one simulated reference bank from the original development donors | [Matched-model protocol](a2_matched_model_roster.md), private companion |
 
 ## Eligibility for a new independent evaluation
 
@@ -126,14 +126,12 @@ reporting mode.
 
 ## Next comparison
 
-1. Run the [matched development comparison](a2_matched_model_roster.md)
-   using the completed [qualification](matched_ar_variants.md). Verify the
-   H100 fold provenance and original simulated banks. Check the original
-   arms against the sealed Stage 1 slice and Stage 2 policy scores. Seal
-   choices and preserve the failed or unsupported rows before scoring
-   one common intact-window bank.
-   The legacy matched training commands
-   attest that the original final outings are unexposed. Preserve those
+1. Use the completed [matched development comparison](a2_matched_model_roster.md)
+   and its private receipts to establish the roster baseline. Add a
+   workflow regression for selection, the seal and common-bank scoring.
+   When adapting the qualification loader for new budget fits, cover
+   fit failures and preserve their reasons. The legacy matched training
+   commands attest that the original final outings are unexposed. Preserve those
    authorizations as historical fit evidence. Before a new real fit,
    use a reviewed authorization for the current scope that records the
    consumed outcomes and confirms their exclusion from fitting,

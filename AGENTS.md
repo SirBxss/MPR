@@ -1,19 +1,19 @@
 # MPR agent instructions
 
-## Current handoff — 26 December 2026
+## Current handoff — 27 December 2026
 
 Start with [current project status](docs/current_status.md), the
 [experiment register](docs/mpr_experiment_register.md) and the
 [matched AR qualification runbook](docs/matched_ar_variants.md).
 PR #77 merged and the owner completed the sealed AR variant fit attempt.
 Use the [matched-model comparison](docs/a2_matched_model_roster.md) and
-the verified qualification receipt. The development comparison ran and
-replayed the accepted Stage 1 and Stage 2 policies. Its private receipt
-records the full roster, including distinct choices after framewise
-shuffling and the same intact-window policy for several learned arms.
+the verified qualification receipt. The completed development run
+repeated the Stage 1 rate search and re-scored the sealed Stage 2
+policies. The common bank draws from the original development donors.
 Preserve the frozen choices, fixed reference and all readiness rows.
-Next, review budget-specific training-only calibration and readiness
-checks and secure an independent observed cohort.
+Keep per-arm findings, fit outcomes and sealed receipts in the private
+experiment register. Next, test the full select/seal/evaluate path
+and verify a fresh observed cohort for matched whole-outing budgets.
 
 ## Implementation documentation
 
