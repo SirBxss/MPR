@@ -7,13 +7,14 @@ sealed [matched AR qualification](matched_ar_variants.md) and its private
 result was verified. Use the recorded admission decision for each arm
 and keep the original attempt available.
 
-The [matched development planner comparison](a2_matched_model_roster.md)
-is complete. The replay repeated the Stage 1 rate search and verified
-the sealed Stage 2 choices and scores. The matched comparison used a
-shared joint catalogue and fresh simulated draws from the original
-development donors. The private experiment register records the
-results and model readiness. Full-development readiness and
-budget-specific readiness require their own evidence.
+PR #78 merged with the completed
+[matched development planner comparison](a2_matched_model_roster.md).
+The replay repeated the Stage 1 rate search, re-scored the sealed Stage 2
+choices and reproduced the saved independent simulation scores. The
+comparison used a shared joint catalogue and fresh simulated draws from
+the original development donors. The private experiment register records
+the results and readiness. Full-development readiness and budget-specific
+readiness require their own evidence.
 
 ## Model coverage and next comparison
 
@@ -29,13 +30,13 @@ separate evidence.
 
 The [experiment register](mpr_experiment_register.md) defines complete
 model coverage for new comparative work, identifies missing evidence
-and separates pending checks from completed claims. Add the workflow
-regression for selection, sealing and common-bank scoring before
-reusing the comparator on new budget fits. Use the Stage 1 and Stage 2
-task and scorer and retain the original lock for replay. Review a new
-authorization before real fits. The broader observed comparison needs
-a reviewed cohort and registry amendment before locking a successor
-holdout.
+and separates pending checks from completed claims. The regression now
+exercises selection, sealing and common-bank scoring. Qualification
+archives keep phase-specific failure records when a fit or model file
+was never produced. Use the Stage 1 and Stage 2 task and scorer and
+retain the original lock for replay. The budget study needs a reviewed
+cohort and registry amendment before locking a successor holdout.
+Review the calibration protocol and authorization before real fits.
 
 - [Held-out planner comparison](a2_held_planner_comparison.md)
 - [Blind archive handoff](a2_blind_handoff.md)

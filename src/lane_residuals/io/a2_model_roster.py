@@ -79,11 +79,24 @@ def load_qualified_variant(path: Path, pin: str, marker: dict, original_pin: str
         names = {qualification.PLAN, qualification.AUTHORIZATION, qualification.CLAIM, qualification.RESULT}
         for (fold_id, variant), row in entries.items():
             prefix = f"{fold_id}/{variant}/"
-            receipt, fit, model = (prefix + n for n in ("qualification.private.json", "fit.private.json", "model.private.json"))
-            names.update((receipt, fit, model))
+            receipt = prefix + "qualification.private.json"
+            require(root + receipt in sums, "model_roster_qualification_fold_receipt_required")
+            names.add(receipt)
             equal(read(receipt), row, "model_roster_qualification_row_binding")
-            require(row["fit_sha256"] == sums[root + fit] and row["model_sha256"] == sums[root + model],
-                    "model_roster_qualification_fold_hashes")
+            status = row.get("status")
+            require(status in ("qualified", "fit_not_converged", "fit_failed", "sampler_failed",
+                               "coefficient_parity_failed"), "model_roster_qualification_fold_status")
+            has_fit, has_model = "fit_sha256" in row, "model_sha256" in row
+            # A sampler failure can occur on either side of model serialization.
+            require(has_fit == (status != "fit_failed") and (status == "sampler_failed" or has_model == has_fit),
+                    "model_roster_qualification_fold_artifacts")
+            for kind in ("fit", "model"):
+                key = kind + "_sha256"
+                if key in row:
+                    name = prefix + kind + ".private.json"
+                    require(root + name in sums and row[key] == sums[root + name],
+                            "model_roster_qualification_fold_hashes")
+                    names.add(name)
         require(set(sums) == {root + name for name in names}, "model_roster_qualification_member_census")
         admission = qualification._planner_admission(result["fold_results"], len(folds))
         equal(admission, result["planner_admission"], "model_roster_qualification_admission_changed")

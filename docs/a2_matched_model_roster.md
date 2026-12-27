@@ -68,18 +68,36 @@ directory and preserve failures and original receipts.
 
 ## Completed development comparison
 
-The development comparison is complete. It reran the Stage 1 rate search
-and re-scored the frozen Stage 2 policies and independent simulation
-benchmarks. Its private experiment register contains the choices, scores,
-qualification outcomes and producing source identity.
+PR #78 merged with the completed comparison. It reran the Stage 1 rate
+search and re-scored the frozen Stage 2 policies. It also reproduced
+their saved independent simulation scores. Its private experiment
+register contains the choices, scores, qualification outcomes and
+producing source identity.
 
 The intact-window selector uses the scoring law and the same donor pool
 as the common bank. Interpret the size of each paired difference against
-the descriptive 2% band. This measures simulation uncertainty on one
-development panel. Independent-outing performance requires separate
-evaluation. Shared choices on a finite catalogue can arise at active
-nominal gates or box edges. For interpretation, check the selected
-policy's constraint slack and the number of near-best catalogue entries.
+the descriptive 2% band. The paired Monte Carlo standard error measures
+draw variability on this fixed development panel. A different policy
+can tie with or improve on the intact-window choice in a finite draw
+bank. Independent-outing performance requires separate evaluation.
+Shared choices on a finite catalogue can arise at active nominal
+gates or box edges. Check the selected policy's constraint slack and
+the number of near-best catalogue entries when interpreting agreement.
+
+## Workflow regression and qualification evidence
+
+The workflow test selects on a synthetic development panel, seals the
+choices, refuses a mismatched seal before sampling, and scores the
+entire eligible roster and fixed control on a new common bank.
+
+Each archived fold requires its qualification receipt. Completed folds
+bind both the fit and model files. A fit failure has neither file.
+A sampler failure retains the fit file and binds the model file if
+serialization completed. A coefficient-parity failure retains both.
+The loader checks those contracts, verifies each recorded digest and
+recomputes each arm's admission. The original benchmark still requires
+the accepted frozen-cap state. Keep every failure and its reason in
+the private qualification archive.
 
 ## Next study
 
