@@ -12,16 +12,18 @@ The owner completed the held comparison of the frozen Stage 1 rate-only
 and Stage 2 joint policies selected with intact empirical windows. This
 is a descriptive result for two outings, both now consumed as holdouts.
 A separate development pilot compared whole-outing budgets for one-state
-AR and intact windows. PR #77 merged and the owner completed the sealed
-[matched AR qualification](docs/matched_ar_variants.md). The
-[matched development comparison](docs/a2_matched_model_roster.md)
-uses the recorded admission, a shared policy catalogue and fresh
-intact-window draws from the Stage 2 development donors. The comparison
-is complete. The private experiment register records the per-arm
-results, readiness decisions and paired simulation uncertainty.
+AR and intact windows. The owner completed the sealed
+[matched AR qualification](docs/matched_ar_variants.md). PR #78 merged
+with the completed
+[matched development comparison](docs/a2_matched_model_roster.md).
+It used the recorded admission, a shared policy catalogue and fresh
+intact-window draws from the Stage 2 development donors. The private
+experiment register records the per-arm results, readiness decisions
+and paired simulation uncertainty.
 
 1. Use the completed comparison and its sealed evidence. The runbook
-   gives the `select` and `evaluate` phases for reproduction.
+   gives the `select` and `evaluate` phases and the regression checks
+   for that workflow and the qualification archive.
 2. Verify a fresh independent observed cohort and freeze the budget
    comparison's target and inference rules.
 3. Use training-only refits on matched whole-outing budgets to

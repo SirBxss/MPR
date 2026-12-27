@@ -14,9 +14,10 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from lane_residuals.cli import matched_ar_variants as cli
-from lane_residuals.io import development_experiment as original
+from lane_residuals.io import a2_model_roster as roster_io, development_experiment as original
 from lane_residuals.modeling.matched_one_state_ar import fit_one_state_ar
 from lane_residuals.workflows import matched_ar_variants as workflow
+from tests.io.parameter_selection_fixture import pack
 from tests.modeling.test_matched_one_state_ar import base, block
 
 
@@ -54,14 +55,14 @@ class MatchedARVariantWorkflowTests(unittest.TestCase):
             unchanged=lambda: None,
         )
         marker = {"folds": self.folds, "original_gaussian_experiment_sha256": "c" * 64}
-        original_marker = {"folds": self.folds, "original_cohort_sha256": "d" * 64, "row_manifest_sha256": "e" * 64}
+        self.original_marker = {"folds": self.folds, "original_cohort_sha256": "d" * 64, "row_manifest_sha256": "e" * 64}
         transform = base(240)
         accepted, _ = fit_one_state_ar(transform, blocks[1:])
         family = SimpleNamespace(temporal=SimpleNamespace(gaussian=transform, one_state=accepted),
                                  hashes={"conditional_gaussian": "f" * 64})
         patches = (
             patch.object(workflow, "load_families", return_value=(
-                native, marker, original_marker, {fold["fold_id"]: family for fold in self.folds},
+                native, marker, self.original_marker, {fold["fold_id"]: family for fold in self.folds},
             )),
             patch.object(workflow, "source_guard", return_value={"consumer_git_tree": "synthetic"}),
         )
@@ -199,6 +200,71 @@ class MatchedARVariantWorkflowTests(unittest.TestCase):
             report = workflow._qualify(folds[0], "two_state_aiohmm", 0, directory)
         self.assertEqual(report["status"], "fit_failed")
         self.assertEqual(json.loads((directory / "qualification.private.json").read_text()), report)
+
+    def test_roster_loads_completed_archive_with_missing_failed_fit_artifacts(self):
+        runtime = {"python": "3.12.3"}
+        source = {"consumer_git_tree": roster_io.QUALIFICATION_TREE,
+                  "consumer_runtime_source_sha256": roster_io.QUALIFICATION_RUNTIME,
+                  "consumer_runtime_versions": runtime}
+        fit_restarts, write_receipt = workflow._fit_restarts, workflow.write
+        sampler_failure_fold = self.folds[1]["fold_id"]
+
+        def fit(training, *, base_config, fold_id, **kwargs):
+            if base_config.state_count == 2 and fold_id != sampler_failure_fold:
+                raise ValueError("synthetic fit failure")
+            return fit_restarts(training, base_config=base_config, fold_id=fold_id, **kwargs)
+
+        def write(path, value):
+            if path.name == "model.private.json" and path.parent.name == "two_state_aiohmm":
+                raise ValueError("synthetic sampler failure before model serialization")
+            write_receipt(path, value)
+
+        with patch.object(workflow, "source_guard", return_value=source), \
+                patch.object(workflow, "_fit_restarts", side_effect=fit), \
+                patch.object(workflow, "write", side_effect=write):
+            plan, pin = self.seal()
+            report = workflow.train(self.request, pin)
+
+        first = plan["folds"][0]
+        accepted = SimpleNamespace(
+            layout={"fold": first["fold"], "saved_model_sha256": first["accepted_models_sha256"],
+                    "training_pool_rows": first["training"]["frames"]},
+            flow_experiment_sha256=self.request.flow_experiment_sha256,
+            flow_result_sha256=self.request.flow_result_sha256,
+        )
+        args = (self.original_marker, plan["original_experiment_sha256"], accepted, runtime)
+        bundle = self.request.result_zip
+        loaded = roster_io.load_qualified_variant(bundle, original.sha(bundle), *args)
+        self.assertEqual(loaded.admission, report["planner_admission"])
+        self.assertEqual(loaded.state.variant, "frozen_cap_ar")
+        self.assertEqual(loaded.plan_sha256, pin)
+        self.assertEqual(loaded.admission["two_state_aiohmm"]["folds_without_restart_table"],
+                         [fold["fold_id"] for fold in self.folds if fold["fold_id"] != sampler_failure_fold])
+        prefix = "matched_ar_variants/"
+        failed_fit = prefix + first["fold"]["fold_id"] + "/two_state_aiohmm/"
+        failed_sampler = prefix + sampler_failure_fold + "/two_state_aiohmm/"
+        frozen = prefix + first["fold"]["fold_id"] + "/frozen_cap_ar/"
+        with ZipFile(bundle) as archive:
+            members = {name: archive.read(name) for name in archive.namelist() if name != "SHA256SUMS"}
+        fit_receipt = json.loads(members[failed_fit + "qualification.private.json"])
+        sampler_receipt = json.loads(members[failed_sampler + "qualification.private.json"])
+        self.assertEqual(fit_receipt["status"], "fit_failed")
+        self.assertNotIn(failed_fit + "fit.private.json", members)
+        self.assertEqual(sampler_receipt["status"], "sampler_failed")
+        self.assertIn(failed_sampler + "fit.private.json", members)
+        self.assertNotIn(failed_sampler + "model.private.json", members)
+        self.assertEqual(loaded.model_sha256, hashlib.sha256(members[frozen + "model.private.json"]).hexdigest())
+
+        for name, changes, message in (
+            ("missing_model", {frozen + "model.private.json": None}, "model_roster_qualification_fold_hashes"),
+            ("unexpected_fit", {failed_fit + "fit.private.json": b"{}"}, "model_roster_qualification_member_census"),
+        ):
+            with self.subTest(name=name):
+                modified = {**members, **changes}
+                archive = self.root / (name + ".zip")
+                archive.write_bytes(pack({key: value for key, value in modified.items() if value is not None}))
+                with self.assertRaisesRegex(ValueError, message):
+                    roster_io.load_qualified_variant(archive, original.sha(archive), *args)
 
     def test_native_fits_publish_restarts_and_roundtrip_probes_for_both_variants(self):
         _, folds, _, _ = workflow._prepare(self.request)

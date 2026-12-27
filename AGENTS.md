@@ -5,15 +5,16 @@
 Start with [current project status](docs/current_status.md), the
 [experiment register](docs/mpr_experiment_register.md) and the
 [matched AR qualification runbook](docs/matched_ar_variants.md).
-PR #77 merged and the owner completed the sealed AR variant fit attempt.
-Use the [matched-model comparison](docs/a2_matched_model_roster.md) and
-the verified qualification receipt. The completed development run
+PR #78 merged. The completed [matched-model comparison](docs/a2_matched_model_roster.md)
 repeated the Stage 1 rate search and re-scored the sealed Stage 2
-policies. The common bank draws from the original development donors.
-Preserve the frozen choices, fixed reference and all readiness rows.
-Keep per-arm findings, fit outcomes and sealed receipts in the private
-experiment register. Next, test the full select/seal/evaluate path
-and verify a fresh observed cohort for matched whole-outing budgets.
+policies. Its common bank draws from the original development donors.
+The workflow regression exercises selection, the seal and common-bank
+evaluation. The qualification loader verifies the fit artifacts actually
+produced for each fold and retains unavailable-fit reasons. Preserve the
+frozen choices, fixed reference and all readiness rows. Keep per-arm
+findings, fit outcomes and sealed receipts in the private experiment register.
+Next, verify a fresh observed cohort and freeze the matched whole-outing
+budget protocol before new fits or observed evaluation.
 
 ## Implementation documentation
 

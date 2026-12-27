@@ -44,10 +44,10 @@ these checks and preserve the original coverage of historical pilots.
 | One-state AR with permuted draws | Historical temporal response control | Outside the pilot roster | Scored as a framewise permutation control |
 | Unconditional Flow Matching | Scored | Pending | Scored |
 | Conditional Flow Matching | Scored | Pending | Scored |
-| Frozen-cap AR | Historical covariance variant of the accepted one-state AR with the same cap | Pending budget-specific fit | PR #77 qualification governs admission |
+| Frozen-cap AR | Historical covariance variant of the accepted one-state AR with the same cap | Pending budget-specific fit | Qualification and scoring record in the private register |
 | Time-shuffled frozen development AR | Historical single-outing temporal ordering control | Outside the pilot roster | Historical checkpoint |
-| Matched frozen-cap AR with within-sequence frame shuffle | Outside the Stage 1 and Stage 2 rosters | Outside the pilot roster | Ordering control of the PR #77 fold state |
-| Two-state AIOHMM | Historical v0.15.0 and v0.15.2 fit and switching studies | Apply the recorded admission decision | Readiness recorded from PR #77 |
+| Matched frozen-cap AR with within-sequence frame shuffle | Outside the Stage 1 and Stage 2 rosters | Outside the pilot roster | Ordering-control scoring record in the private register |
+| Two-state AIOHMM | v0.15.0 fits reached occupancy and AR limits, and one selected fit failed convergence. v0.15.2 did not establish a switching benefit | Apply the recorded admission decision | Readiness recorded from PR #77 |
 | Original three-state AIOHMM | Historical occupancy failure | Pending matched readiness | Historical readiness row |
 | Temporally shuffled empirical windows | Outside the Stage 1 and Stage 2 rosters | Earlier budget supplement receipt outstanding | Scored as a framewise permutation control |
 
@@ -89,7 +89,8 @@ subject to a supervisor-visible scope decision. See the
 | Matched whole-outing selection | Sealed two-arm development pilot. The original held roster was consumed by PR #75. Independent budget evaluation needs a fresh cohort | [Matched budgets](a2_matched_budget_validation.md) |
 | Held planner comparison, PR #75 | Completed descriptive rate-only versus joint ablation using intact windows for both policy selections. Both scored outings are consumed as holdouts | [Held comparison](a2_held_planner_comparison.md), [custody](a2_blind_handoff.md) |
 | Split-matched AR variant qualification | PR #77 merged. The owner completed the sealed attempt on the original development folds. Use the private outcome and diagnostics for the matched roster | [Matched AR variant workflow](matched_ar_variants.md) |
-| Matched development planner comparison | Completed. Repeated the Stage 1 rate search and verified the sealed Stage 2 choices and scores. Evaluated the roster on one simulated reference bank from the original development donors | [Matched-model protocol](a2_matched_model_roster.md), private companion |
+| Matched development planner comparison, PR #78 | Completed. Repeated the Stage 1 rate search and re-scored the sealed Stage 2 choices. Evaluated the roster on a simulated reference bank from the original development donors | [Matched-model protocol](a2_matched_model_roster.md), private companion |
+| Matched roster workflow verification | Synthetic selection-to-evaluation regression and qualification archive tests cover legitimate failed-fit records and missing required artifacts | [Workflow regression and qualification evidence](a2_matched_model_roster.md#workflow-regression-and-qualification-evidence) |
 
 ## Eligibility for a new independent evaluation
 
@@ -127,12 +128,10 @@ reporting mode.
 ## Next comparison
 
 1. Use the completed [matched development comparison](a2_matched_model_roster.md)
-   and its private receipts to establish the roster baseline. Add a
-   workflow regression for selection, the seal and common-bank scoring.
-   When adapting the qualification loader for new budget fits, cover
-   fit failures and preserve their reasons. The legacy matched training
-   commands attest that the original final outings are unexposed. Preserve those
-   authorizations as historical fit evidence. Before a new real fit,
+   and its private receipts to establish the roster baseline. Use the
+   qualification and workflow checks as regressions when adding
+   budget-specific fits. Preserve the legacy fit authorizations as
+   historical evidence. Before a new real fit,
    use a reviewed authorization for the current scope that records the
    consumed outcomes and confirms their exclusion from fitting,
    configuration and selection.
