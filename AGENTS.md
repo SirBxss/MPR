@@ -1,16 +1,19 @@
 # MPR agent instructions
 
-## Current handoff — 25 December 2026
+## Current handoff — 27 December 2026
 
 Start with [current project status](docs/current_status.md), the
 [experiment register](docs/mpr_experiment_register.md) and the
 [matched AR qualification runbook](docs/matched_ar_variants.md).
-PR #77 qualifies the historical frozen-cap AR covariance variant and
-two-state AIOHMM on the original seven development folds. The review
-correction makes the owner statement and the all-fold eligibility rule
-part of the approved plan. The owner fits are pending. Obtain review
-and CI on the corrected head, then use its runner to prepare and approve
-a fresh plan. Preserve any prior plan, claim and failure receipt.
+PR #77 merged and the owner completed the sealed AR variant fit attempt.
+Use the [matched-model comparison](docs/a2_matched_model_roster.md) and
+the verified qualification receipt. The completed development run
+repeated the Stage 1 rate search and re-scored the sealed Stage 2
+policies. The common bank draws from the original development donors.
+Preserve the frozen choices, fixed reference and all readiness rows.
+Keep per-arm findings, fit outcomes and sealed receipts in the private
+experiment register. Next, test the full select/seal/evaluate path
+and verify a fresh observed cohort for matched whole-outing budgets.
 
 ## Implementation documentation
 
@@ -37,13 +40,12 @@ earlier sealed studies with their original coverage and carry their gaps
 forward. Distinguish shared deterministic checks and deliberate ablations
 from thesis-wide comparisons when describing the evidence.
 
-Use the [matched AR variant workflow](docs/matched_ar_variants.md) to
-qualify frozen-cap AR and two-state AIOHMM on the frozen development
-folds. The fixed recipes reuse training transforms and select restarts
-on training likelihood. The free-running probe takes original
-development validation conditions and resets. Qualify seven folds with
-zero failed starts before admitting either variant to the planner study.
-Record failed or nonconverged arms in the full-roster comparison.
+The [matched AR variant workflow](docs/matched_ar_variants.md) applied
+the seven-fold and zero-failed-start rule to both historical recipes.
+The free-running probes used original development validation conditions
+and resets. Use the resulting admission record for the frozen development
+comparison. Retain the reason for every ineligible arm. Follow a separate
+prospective protocol for any changed recipe.
 Preserve the Stage 1 and Stage 2 scans, solver, a2 objective and nominal
 gates. The existing budget result covers two methods. New real fits need
 a reviewed authorization that records the consumed outcomes and confirms

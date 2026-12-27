@@ -2,6 +2,13 @@
 
 Workflow and owner instructions updated 25 December 2026 for PR #77.
 
+## Owner run status — 26 December 2026
+
+PR #77 merged and the owner completed the sealed development fit. The
+private experiment register records the verified admission and fit
+diagnostics for both variants. Reuse that result to populate the full
+model roster. Preserve the completed attempt and its original inputs.
+
 ## Question and scope
 
 Can the two historical recipes produce valid, free-running H100 residual
@@ -116,10 +123,11 @@ start that returned a finite state with a convergence warning remains a
 completed start and its warning is retained. The receipt reports qualifying
 folds, failed starts with available restart records and folds without a
 restart table. An ineligible variant keeps its row and reason in the matched
-roster, with no planner score for the primary comparison. A changed recipe
-requires a separate prospective protocol before any planner result for it.
-Synthetic nonconvergence identifies a failure mode. Its frequency on the
-owner archives remains to be measured.
+roster with an unavailable planner score. A changed recipe requires a
+separate prospective protocol before any planner result for it. The
+owner receipt supplies the admission outcome for this specific recipe
+and development panel. Each calibration budget needs its own readiness
+check.
 
 The private result contains the approved plan, authorization, attempt
 claim, native fit reports, state hashes, probe hashes and qualification
