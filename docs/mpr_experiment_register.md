@@ -12,6 +12,19 @@ contains the owner receipts, source versions, exact findings and
 limitations. Keep confirmed outcomes, failures and pending analyses
 distinct when updating the public status and the private record.
 
+## Existing corpus screen and reporting scope
+
+The [owner screen](existing_recording_screen.md) verified the additional
+available recordings against the archived readiness and cohort rules. The
+private register holds the count decisions and outstanding session links.
+Track count readiness, physical outing membership and prior exposure.
+Keep both observed outings scored in PR #75
+in the historical record. For a successor budget comparison, use the whole
+implemented roster, include unavailable-arm reasons, and set the reporting
+scope from the number of unexposed eligible physical outings. A retrospective
+whole-outing comparison reports development evidence. Include the reproduced
+matched-model comparison and observed controller ablation in the drafts now.
+
 ## Required coverage in every new comparison
 
 Use the complete implemented model inventory, with an explicit row for

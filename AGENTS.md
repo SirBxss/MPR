@@ -1,6 +1,6 @@
 # MPR agent instructions
 
-## Current handoff — 27 December 2026
+## Current handoff — 28 December 2026
 
 Start with [current project status](docs/current_status.md), the
 [experiment register](docs/mpr_experiment_register.md) and the
@@ -8,15 +8,27 @@ Start with [current project status](docs/current_status.md), the
 PR #78 merged. The completed [matched-model comparison](docs/a2_matched_model_roster.md)
 repeated the Stage 1 rate search and re-scored the sealed Stage 2
 policies. Its common bank draws from the original development donors.
-The workflow regression exercises selection, the seal and common-bank
-evaluation. The qualification loader verifies the fit artifacts actually
-produced for each fold and retains unavailable-fit reasons. Preserve the
-frozen choices, fixed reference and all readiness rows. Keep per-arm
-findings, fit outcomes and sealed receipts in the private experiment register.
-Next, verify a fresh observed cohort and freeze the matched whole-outing
-budget protocol before new fits or observed evaluation.
+The workflow regression in PR #79 exercises selection, the seal and common-bank
+evaluation. The owner replay reproduced the sealed result. The qualification
+loader verifies the artifacts produced for each fold and keeps fit-failure
+reasons. Preserve the frozen choices, fixed reference and all readiness rows.
+Keep per-arm findings, fit outcomes and sealed receipts in the private register.
+The owner completed the [recording screen](docs/existing_recording_screen.md)
+for the available corpus. Use the verified count reports. Determine physical
+outing membership and exposure before freezing a budget protocol. With limited
+fresh support, use a descriptive observed comparison
+where feasible and declare development resampling analyses explicitly. Carry
+the sealed development and observed controller results into the drafts now.
 
-## Implementation documentation
+## Owner checkout and implementation documentation
+
+`~/PycharmProjects/MPR` is the owner's canonical working copy and PyCharm
+project. Use branches in that checkout for routine implementation and review.
+After the owner merges a PR, include the [checkout steps](docs/current_status.md#owner-checkout)
+to fast-forward the local `main` and verify the current README and this handoff.
+For an experiment that requires pinned historical source, use an existing
+preserved worktree or a temporary source directory outside `PycharmProjects`.
+Record the source identity and how to locate the run evidence.
 
 Refresh the dates and current sections at the top of the root README,
 this handoff and `docs/current_status.md` in every implementation PR.
