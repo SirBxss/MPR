@@ -1,6 +1,9 @@
 # Minimal Path-Residual Model (MPR)
 
-## Current study — 27 December 2026
+## Current study — 28 December 2026
+
+Open `~/PycharmProjects/MPR` in PyCharm. After each GitHub merge, update
+its `main` branch using the [checkout steps](docs/current_status.md#owner-checkout).
 
 We compare how lane-residual models select planner weights and how the
 quality of those choices changes with the number of labelled outings.
@@ -19,15 +22,17 @@ with the completed
 It used the recorded admission, a shared policy catalogue and fresh
 intact-window draws from the Stage 2 development donors. The private
 experiment register records the per-arm results, readiness decisions
-and paired simulation uncertainty.
+and paired simulation uncertainty. The PR #79 regression and owner replay
+reproduced the comparison.
 
-1. Use the completed comparison and its sealed evidence. The runbook
-   gives the `select` and `evaluate` phases and the regression checks
-   for that workflow and the qualification archive.
-2. Verify a fresh independent observed cohort and freeze the budget
-   comparison's target and inference rules.
-3. Use training-only refits on matched whole-outing budgets to
-   measure data efficiency against intact empirical windows.
+1. Use the completed comparison and its sealed evidence in the thesis
+   and paper drafts, with simulated and observed results labelled.
+2. Use the completed [recording screen](docs/existing_recording_screen.md)
+   and its verified counts. Check session links and prior exposure for the
+   recordings with enough support to contribute to the next experiment.
+3. Freeze a matched whole-outing budget comparison against intact
+   empirical windows using the support established in Step 2. Scope the
+   reporting to the number and provenance of eligible evaluation outings.
 
 Keep the original lock in place for development replay. A new independent
 observed study needs a reviewed cohort and registry amendment before

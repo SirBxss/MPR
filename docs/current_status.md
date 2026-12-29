@@ -1,6 +1,6 @@
 # Current project status
 
-## Current handoff — 27 December 2026
+## Current handoff — 28 December 2026
 
 PR #77 merged after review and exact-head CI. The owner completed the
 sealed [matched AR qualification](matched_ar_variants.md) and its private
@@ -13,8 +13,33 @@ The replay repeated the Stage 1 rate search, re-scored the sealed Stage 2
 choices and reproduced the saved independent simulation scores. The
 comparison used a shared joint catalogue and fresh simulated draws from
 the original development donors. The private experiment register records
-the results and readiness. Full-development readiness and budget-specific
-readiness require their own evidence.
+the results and readiness. The PR #79 regression and owner run reproduced
+the comparison. Full-development readiness and budget-specific readiness
+require their own evidence.
+
+The [existing recording screen](existing_recording_screen.md) combined the
+archived readiness reports with the newly completed owner checks. The private
+register records which files pass the count gates, which files are off-machine
+and which source-clock intervals need a session check. Confirm physical
+session links and prior exposure before fixing the successor study scope.
+Continue drafting the completed development and observed controller analyses.
+
+## Owner checkout
+
+Open `~/PycharmProjects/MPR` in PyCharm. Commits merged on GitHub reach
+this working copy when you fetch and fast-forward its `main` branch.
+
+1. Run `git status --short --branch` in the project. Preserve any local
+   changes on their current branch before switching.
+2. From a clean checkout, run `git fetch origin`, `git switch main`,
+   then `git merge --ff-only origin/main`.
+3. Use `git status --short --branch` and `git log -1 --oneline` to verify
+   the branch and commit. Check the current sections at the top of the
+   README and AGENTS. Older benchmark sections retain their original dates.
+
+Earlier experiment packages used `git worktree add` for pinned runs and PRs.
+Run `git worktree list` in MPR to see their paths and branches. Keep these
+checkouts available for any receipt or replay that references them.
 
 ## Model coverage and next comparison
 
