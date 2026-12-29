@@ -7,6 +7,9 @@ path still defines the frozen development roles. A new independent
 evaluation needs the reviewed cohort and registry amendment and a fresh
 prospective cohort excluding those recordings and their linked physical
 sessions. See the [eligibility requirements](mpr_experiment_register.md#eligibility-for-a-new-independent-evaluation).
+Use the [successor holdout workflow](a2_successor_holdout.md) for the next
+study's metadata lock and capture plan. The historical producer below is
+bound to its original study.
 
 The evaluation starts from a sealed selection and a prospective final
 roster. Use a separate reviewed source checkout to prepare its observed

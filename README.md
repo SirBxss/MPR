@@ -1,6 +1,6 @@
 # Minimal Path-Residual Model (MPR)
 
-## Current study — 28 December 2026
+## Current study — 29 December 2026
 
 Open `~/PycharmProjects/MPR` in PyCharm. After each GitHub merge, update
 its `main` branch using the [checkout steps](docs/current_status.md#owner-checkout).
@@ -27,17 +27,17 @@ reproduced the comparison.
 
 1. Use the completed comparison and its sealed evidence in the thesis
    and paper drafts, with simulated and observed results labelled.
-2. Use the completed [recording screen](docs/existing_recording_screen.md)
-   and its verified counts. Check session links and prior exposure for the
-   recordings with enough support to contribute to the next experiment.
-3. Freeze a matched whole-outing budget comparison against intact
-   empirical windows using the support established in Step 2. Scope the
-   reporting to the number and provenance of eligible evaluation outings.
+2. Use the [successor holdout workflow](docs/a2_successor_holdout.md) to
+   verify the owner declaration, replay the count evidence, and lock the
+   eligible new drives for evaluation. Perform the owner metadata run after
+   source review, CI and merge.
+3. Use the original labelled calibration outings for the matched budget
+   comparison against intact empirical windows. Freeze the complete set of
+   selected policies before opening the successor evaluation outcomes.
 
-Keep the original lock in place for development replay. A new independent
-observed study needs a reviewed cohort and registry amendment before
-locking a fresh cohort that excludes the scored recordings and their
-linked outings. Bind the new lock before calibration selection.
+The successor lock has a separate version and path. The original lock
+continues to define the development population and the consumed holdouts.
+Bind the successor lock before calibration selection.
 
 - [Held-out planner comparison](docs/a2_held_planner_comparison.md)
 - [Matched-budget protocol](docs/a2_matched_budget_validation.md)

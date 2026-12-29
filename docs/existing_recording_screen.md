@@ -26,7 +26,8 @@ failed and inconclusive reports alongside their completed successors.
    capture/session links for recordings with enough support. Topic presence,
    file names and log times aid intake. Establish physical outing membership
    and exposure before applying an evaluation role.
-4. Predeclare the scope supported by those outings. Use training-only refits
+4. Bind the complete eligible roster using the
+   [successor holdout workflow](a2_successor_holdout.md). Use training-only refits
    in matched whole-outing budgets, score all eligible arms against intact
    empirical windows on shared scenarios, and record ineligible variants.
    An observed cohort below the chosen inference floor supports descriptive

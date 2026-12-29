@@ -1,6 +1,6 @@
 # Current project status
 
-## Current handoff — 28 December 2026
+## Current handoff — 29 December 2026
 
 PR #77 merged after review and exact-head CI. The owner completed the
 sealed [matched AR qualification](matched_ar_variants.md) and its private
@@ -17,12 +17,13 @@ the results and readiness. The PR #79 regression and owner run reproduced
 the comparison. Full-development readiness and budget-specific readiness
 require their own evidence.
 
-The [existing recording screen](existing_recording_screen.md) combined the
-archived readiness reports with the newly completed owner checks. The private
-register records which files pass the count gates, which files are off-machine
-and which source-clock intervals need a session check. Confirm physical
-session links and prior exposure before fixing the successor study scope.
-Continue drafting the completed development and observed controller analyses.
+PR #80 merged and the owner synced the canonical checkout. The owner
+confirmed that the passing drives are separate from one another and from
+previously used drives. The [successor holdout workflow](a2_successor_holdout.md)
+binds this declaration to the complete count screen, the original cohort,
+and the consumed evaluation claim. The owner runs this metadata-only lock
+after review, CI and merge. Continue drafting the completed development
+and observed controller analyses alongside this preparation.
 
 ## Owner checkout
 
@@ -59,9 +60,10 @@ and separates pending checks from completed claims. The regression now
 exercises selection, sealing and common-bank scoring. Qualification
 archives keep phase-specific failure records when a fit or model file
 was never produced. Use the Stage 1 and Stage 2 task and scorer and
-retain the original lock for replay. The budget study needs a reviewed
-cohort and registry amendment before locking a successor holdout.
-Review the calibration protocol and authorization before real fits.
+retain the original lock for replay. Use the separate successor lock to
+anchor the fresh evaluation roles. Review the budget-specific calibration
+protocol and authorization before real fits, and seal the choices before
+the blind capture and evaluation stages.
 
 - [Held-out planner comparison](a2_held_planner_comparison.md)
 - [Blind archive handoff](a2_blind_handoff.md)

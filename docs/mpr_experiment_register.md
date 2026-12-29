@@ -123,20 +123,18 @@ locked development cohort. Retain the current registry history for
 these outings pending a reviewed successor protocol. See the
 [development loader](../src/lane_residuals/io/locked_development.py).
 
-The current generic cohort command accepts one successful lock per
-project catalogue. A later independent study needs a reviewed cohort
-and registry amendment that retains the original lock, records consumed
-holdouts and supports a successor lock. Use that amendment to verify
-disjoint recording identities and session links, then bind the new
-prospective lock before model and policy selection. See the
-[cohort runbook](generic_cohort_v01914.md).
+The original [generic cohort command](generic_cohort_v01914.md) creates
+one successful lock per project catalogue. The distinct
+[successor lock](a2_successor_holdout.md) anchors the new observed roster
+while the original cohort continues to bind development. It verifies the full
+count-passing scope, the owner declaration, historical exclusion and current
+registry coverage. Bind the successor lock before model and policy selection.
 
-The existing budget evaluator requires at least five independent held
-outings for inferential reporting. Under the current split rule that
-means at least 20 technically eligible new outings in scope, with at
-least five unexposed candidates for the final roles. Check reference
-quality, session independence and usable support before declaring the
-reporting mode.
+The original two-arm evaluator used five independent held outings as
+its inference floor. Its generic split also had separate scope rules.
+For the successor comparison, predeclare the practical margin, contrast
+family and reporting mode for the eligible observed outings. Check
+reference quality and usable planner support before scoring.
 
 ## Next comparison
 
