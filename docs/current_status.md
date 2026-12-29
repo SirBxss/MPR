@@ -19,11 +19,14 @@ require their own evidence.
 
 PR #80 merged and the owner synced the canonical checkout. The owner
 confirmed that the passing drives are separate from one another and from
-previously used drives. The [successor holdout workflow](a2_successor_holdout.md)
-binds this declaration to the complete count screen, the original cohort,
-and the consumed evaluation claim. The owner runs this metadata-only lock
-after review, CI and merge. Continue drafting the completed development
-and observed controller analyses alongside this preparation.
+previously used drives. The PR #81 review identified overlap and provenance
+checks needed before the successor lock. The
+[v2 workflow](a2_successor_holdout.md) replays the archived counts and original
+registry history, shows unresolved clock comparisons and checks the accepted
+legacy inventory. The owner checked the flagged screened pairs in Lichtblick.
+Complete the legacy inventory check in the canonical checkout before
+publishing the lock. Continue drafting the completed development and
+observed controller analyses alongside this preparation.
 
 ## Owner checkout
 

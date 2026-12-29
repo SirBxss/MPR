@@ -28,16 +28,17 @@ reproduced the comparison.
 1. Use the completed comparison and its sealed evidence in the thesis
    and paper drafts, with simulated and observed results labelled.
 2. Use the [successor holdout workflow](docs/a2_successor_holdout.md) to
-   verify the owner declaration, replay the count evidence, and lock the
-   eligible new drives for evaluation. Perform the owner metadata run after
-   source review, CI and merge.
+   reconcile the full counts screen, check for linked and previously used
+   recordings, and pin the legacy exclusion evidence. `inspect` reports
+   any outstanding provenance. Publish the lock only after these checks
+   pass and the reviewed PR is merged into the canonical checkout.
 3. Use the original labelled calibration outings for the matched budget
    comparison against intact empirical windows. Freeze the complete set of
    selected policies before opening the successor evaluation outcomes.
 
-The successor lock has a separate version and path. The original lock
+The v2 successor lock has a separate path from the original cohort. Bind
+its published digest before calibration selection. The original lock
 continues to define the development population and the consumed holdouts.
-Bind the successor lock before calibration selection.
 
 - [Held-out planner comparison](docs/a2_held_planner_comparison.md)
 - [Matched-budget protocol](docs/a2_matched_budget_validation.md)

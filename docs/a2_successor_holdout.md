@@ -2,52 +2,73 @@
 
 ## Study design
 
-The successor study uses all the count-eligible, owner-confirmed new drives
-as evaluation outings. The calibration data and matched budget subsets come
-from the original development plan. The original cohort still controls that
-population and records the final outings consumed in PR #75. The successor
-uses the original task, nominal feasibility gates and Stage 2-derived policy
-catalogue. The primary reference is intact empirical windows calibrated on
-the full budget. Before numerical evaluation, predeclare the practical margin
-and how to report variability across whole outings.
+The successor reserves the count-eligible, owner-confirmed new drives for
+an observed evaluation. The original cohort still controls the calibration
+population and preserves the final outings consumed in PR #75. Reuse the
+original whole-outing calibration subsets, fixed a2 objective, nominal
+feasibility gates and Stage 2-derived policy catalogue. Compare every
+qualified model and the empirical baselines with intact empirical windows
+calibrated on the full budget as the primary reference.
 
-## Metadata lock
+## Owner steps
 
-Run the `lane_residuals.cli.a2_successor_holdout` entry point from the reviewed
-source. It accepts a pinned owner request, the completed counts ZIP, the
-original experiment, the archived budget plan and the prior evaluation claim
-and manifest. The owner delivery supplies the exact local command in the
-canonical MPR project.
+Use the canonical `~/PycharmProjects/MPR` checkout and the ordered commands
+in the current owner packet. The `lane_residuals.cli.a2_successor_holdout`
+entry point replays the archived counts ZIP, experiment and registry chain,
+budget plan, consumed-evaluation claim and its manifest. It also checks the
+pinned owner request and the current project's exposure history.
 
-1. `inspect` replays the native counts and hashes from the screen, checks the
-   original cohort and registry ancestry, and verifies the current project
-   history and any adopted development authorizations. It checks all completed
-   recordings against the original duration, SENSOR H100, conditioned-frame
-   and sequence gates before comparing the eligible set with the declaration.
-2. `lock` repeats these checks under the project registry lock and installs
-   the complete result atomically under `data/catalog/private/a2_successor_holdouts/`.
-   There is one successor directory per original cohort. The lock binds the
-   owner request and capture plan. The plan carries the pinned predecessor
-   files and prior exclusions for a later custodian export.
-3. `verify` replays the same evidence against the published lock. The regular
-   `lock` command also verifies an existing identical result on retry. Review
-   any drift before a new fit or outcome access.
+1. Run `inspect` on the reviewed branch. It reconciles the complete corpus
+   roster and attempt files, replays the native count gates for every
+   completed screen, and reports any missing evidence. The two recordings
+   outside the local screen remain unavailable and unadmitted.
+2. Resolve flagged pairs with exact recording identities and the basis for
+   separate physical sessions. The private plan retains the full table of
+   estimated-source and MCAP log intervals and signed gaps. An overlap, gap
+   of ten minutes or less, or lack of a comparable interval needs exact
+   pair evidence. Ten minutes is a conservative screening threshold. A gap
+   alone does not establish a separate outing and the clock origins have
+   not been independently verified. An exact match on both clocks needs
+   further source provenance before any admission.
+3. Recover the earlier corpus identities with
+   `config/private/mcap_sessions.private.json` and the archived
+   `expanded_corpus_inventory_v0121/mcap_inventory.csv`. The owner packet
+   binds the two metadata digests. The complete canonical map and inventory
+   must agree on all ten legacy file identities. Include any earlier
+   recording exposure outside the accepted registry and legacy corpus in
+   the owner request with its recording digest and provenance.
+4. After the corrected PR passes review and CI, merge it and fast-forward
+   canonical `main`. Run `lock` once `inspect` reports
+   `a2_successor_holdout_metadata_ready`. It rechecks current authorizations
+   and existing development export metadata under the registry writer lock.
+   It atomically publishes the cohort under
+   `data/catalog/private/a2_successor_holdouts/`. Keep the published digest
+   in the private experiment register. The sibling digest file prevents a
+   different lock from being published after an interrupted run.
+5. Use `verify` with the recorded lock digest to replay the evidence.
+   Later reviewed source can verify a v2 lock using its recorded creation
+   identity and the verifier's own source identity. The old draft of this
+   protocol has no authority for a successor export.
 
-The native readiness replay uses registration, inventory, decode and count
-reports. The workflow never opens MCAPs or numerical residual arrays. The
-stored session evidence is owner-declared. It checks raw identity, existing
-registry relationships, membership and prior use as separate properties.
-Candidate sequence length, speed and cadence support for planner scoring is a
-later custody check. Keep these records, causes of failed checks and the
-published lock digest in the private experiment register.
+The screen and provenance checks use inventories, registrations, count
+reports, and authorized metadata. They open no MCAP payload or residual
+array. Session independence remains based on owner evidence. Candidate
+sequence lengths, speed and cadence support for the planner are checked
+during the separate custody stage.
 
 ## Before numerical evaluation
 
-Use the lock digest in the new budget selection. Apply the same training-only
-refit and selection procedure on each declared calibration subset for all
-eligible arms, and keep an explicit status for every unavailable variant.
-Freeze all choices before numerical capture or scoring. Use a reviewed
-successor custody handoff bound to those choices and the capture-plan evidence,
-with a one-shot scoring claim. Score the frozen policies together on the same
-accepted sequences. Report paired outing-level differences and distinguish
-practical margins from statistical inference.
+Bind the lock to the current budget-study protocol and all model eligibility
+checks. Refit within each declared whole-outing budget and log any
+unavailable variant and its reason. Freeze all qualified arms' matched
+choices and their catalogue and lock digests. Require custody to verify
+the seal and full roster before new observed outcomes are opened. Complete
+the successor reservation guard in the development exporter and registry
+import before enabling custody. The lock itself grants no fit, export or
+scoring authorization.
+
+Score frozen policies on common accepted sequences and report paired
+outing-level differences. Predeclare the practical margin, contrast family
+and uncertainty procedure before scoring. With five outings the smallest
+attainable two-sided exact sign-flip p-value is 0.0625. Describe effects
+and uncertainty by outing with that scope.

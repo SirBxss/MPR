@@ -15,14 +15,16 @@ reasons. Preserve the frozen choices, fixed reference and all readiness rows.
 Keep per-arm findings, fit outcomes and sealed receipts in the private register.
 The owner completed the [recording screen](docs/existing_recording_screen.md)
 and declared the count-eligible drives distinct from one another and previous
-drives. The [successor holdout workflow](docs/a2_successor_holdout.md) checks
-that declaration against native count evidence and current registry history.
-After code review, exact-head CI and merge, run the private metadata lock in
-the canonical MPR project. Reserve the resulting roster for one future
-observed comparison. Record the lock digest in the private experiment register.
-Reuse the original calibration subsets and keep the Stage 2-derived catalogue,
-fixed loss and nominal gates. Bind the lock to the next all-model selection
-and freeze the policies before opening the successor outcomes.
+drives. The PR #81 review exposed gaps in matching prior recordings and
+detecting re-exports. The [v2 successor workflow](docs/a2_successor_holdout.md)
+replays the complete screen, compares both clocks, records explicit pair
+resolutions, and binds the legacy inventory and exposure exclusions.
+The owner checked the flagged screened pairs in Lichtblick. Verify the
+legacy exclusions and any new flagged pairs before publishing a lock.
+Keep the receipt and digest in the private register. Reuse the original calibration subsets and
+keep the Stage 2-derived catalogue, fixed loss and nominal gates. Bind the
+prospective lock to the next all-model selection. Require the complete
+choice seal and the development-export reservation guard before custody.
 
 ## Owner checkout and implementation documentation
 

@@ -126,15 +126,19 @@ these outings pending a reviewed successor protocol. See the
 The original [generic cohort command](generic_cohort_v01914.md) creates
 one successful lock per project catalogue. The distinct
 [successor lock](a2_successor_holdout.md) anchors the new observed roster
-while the original cohort continues to bind development. It verifies the full
-count-passing scope, the owner declaration, historical exclusion and current
-registry coverage. Bind the successor lock before model and policy selection.
+while the original cohort continues to bind development. The v2 lock replays
+the full count screen, binds the legacy inputs and preserves every flagged
+clock comparison and exact pair resolution. The metadata inspect reports
+unresolved evidence before publication. Bind the published successor lock
+digest before model and policy selection.
 
 The original two-arm evaluator used five independent held outings as
-its inference floor. Its generic split also had separate scope rules.
-For the successor comparison, predeclare the practical margin, contrast
-family and reporting mode for the eligible observed outings. Check
-reference quality and usable planner support before scoring.
+its inference floor. For the successor, fewer than six outings give a
+minimum two-sided exact sign-flip p-value above 0.05, so report the
+comparison descriptively. Six outings only make a smaller p-value
+arithmetically possible. Predeclare the practical margin, contrast family
+and uncertainty procedure. Check reference quality and usable planner
+support before scoring.
 
 ## Next comparison
 
