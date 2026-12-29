@@ -34,8 +34,9 @@ pinned owner request and the current project's exposure history.
    `config/private/mcap_sessions.private.json` and the archived
    `expanded_corpus_inventory_v0121/mcap_inventory.csv`. The owner packet
    binds the two metadata digests. The complete canonical map and inventory
-   must agree on all ten legacy file identities. Include any earlier
-   recording exposure outside the accepted registry and legacy corpus in
+   must agree on all 67 recording identities from the accepted expanded
+   corpus. The early ten-file map belongs to the initial fixed cohort.
+   Include any earlier recording exposure outside the accepted registry and legacy corpus in
    the owner request with its recording digest and provenance.
 4. After the corrected PR passes review and CI, merge it and fast-forward
    canonical `main`. Run `lock` once `inspect` reports

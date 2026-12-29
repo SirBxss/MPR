@@ -19,10 +19,11 @@ drives. The PR #81 review exposed gaps in matching prior recordings and
 detecting re-exports. The [v2 successor workflow](docs/a2_successor_holdout.md)
 replays the complete screen, compares both clocks, records explicit pair
 resolutions, and binds the legacy inventory and exposure exclusions.
-The owner checked the flagged screened pairs in Lichtblick. Verify the
-legacy exclusions and any new flagged pairs before publishing a lock.
-Keep the receipt and digest in the private register. Reuse the original calibration subsets and
-keep the Stage 2-derived catalogue, fixed loss and nominal gates. Bind the
+The owner checked the flagged screened pairs in Lichtblick. Verify the 67
+expanded legacy recording identities and any new flagged pairs before
+publishing a lock. Keep the receipt and digest in the private register.
+Reuse the original calibration subsets and keep the Stage 2-derived
+catalogue, fixed loss and nominal gates. Bind the
 prospective lock to the next all-model selection. Require the complete
 choice seal and the development-export reservation guard before custody.
 

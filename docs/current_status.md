@@ -24,7 +24,9 @@ checks needed before the successor lock. The
 [v2 workflow](a2_successor_holdout.md) replays the archived counts and original
 registry history, shows unresolved clock comparisons and checks the accepted
 legacy inventory. The owner checked the flagged screened pairs in Lichtblick.
-Complete the legacy inventory check in the canonical checkout before
+The first owner inspect hit a count check inherited from the early ten-file
+cohort. The corrected check uses the accepted 67-file expanded corpus.
+Replay the legacy inventory check in the canonical checkout before
 publishing the lock. Continue drafting the completed development and
 observed controller analyses alongside this preparation.
 

@@ -29,8 +29,8 @@ reproduced the comparison.
    and paper drafts, with simulated and observed results labelled.
 2. Use the [successor holdout workflow](docs/a2_successor_holdout.md) to
    reconcile the full counts screen, check for linked and previously used
-   recordings, and pin the legacy exclusion evidence. `inspect` reports
-   any outstanding provenance. Publish the lock only after these checks
+   recordings, and pin all 67 identities in the accepted expanded legacy
+   corpus. `inspect` reports any outstanding provenance. Publish the lock only after these checks
    pass and the reviewed PR is merged into the canonical checkout.
 3. Use the original labelled calibration outings for the matched budget
    comparison against intact empirical windows. Freeze the complete set of

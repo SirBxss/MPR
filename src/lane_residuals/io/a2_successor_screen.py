@@ -30,6 +30,7 @@ LINEAGE = {
 ARTIFACTS = set(LINEAGE.values()) | {"source_specification.json", "run.log"}
 STATES = {"historical_readiness_verified", "needs_screening", "manage_as_available"}
 NEAR_GAP_NS = 600 * 10**9
+EXPANDED_LEGACY_RECORDING_COUNT = 67  # Accepted v0.12.1 expanded corpus.
 
 
 @dataclass(frozen=True)
@@ -246,13 +247,17 @@ def historical_clocks(screen: Screen, history: dict, objects: Path, original_coh
 
 
 def legacy_clocks(configuration: Path, inventory: Path, pins: dict, store: registry.ObjectStore) -> dict:
-    """Exclude the accepted ten legacy MCAPs using the canonical map and inventory."""
+    """Exclude the complete accepted v0.12.1 legacy corpus using its archived metadata."""
     configuration = experiment.metadata_path(configuration)
     inventory = experiment.metadata_path(inventory)
     mapping = registry.decode(store.objects[store.add(configuration, pins["session_map"])])
-    require(type(mapping) is dict and len(mapping) == 10 and all(Path(name).name == name and name.endswith(".mcap")
+    require(type(mapping) is dict and all(Path(name).name == name and Path(name).suffix.lower() == ".mcap"
             and type(session) is str and session.strip() for name, session in mapping.items()), "successor_legacy_session_map")
+    require(len(mapping) == EXPANDED_LEGACY_RECORDING_COUNT,
+            f"successor_legacy_session_map_count expected={EXPANDED_LEGACY_RECORDING_COUNT} found={len(mapping)}")
     rows = list(csv.DictReader(io.StringIO(store.objects[store.add(inventory, pins["inventory"])].decode("utf-8"))))
+    require(len(rows) == EXPANDED_LEGACY_RECORDING_COUNT,
+            f"successor_legacy_inventory_count expected={EXPANDED_LEGACY_RECORDING_COUNT} found={len(rows)}")
     equal(sorted(row["mcap_basename_private"] for row in rows), sorted(mapping), "successor_legacy_inventory_scope")
     result = {}
     for row in rows:

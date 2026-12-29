@@ -94,11 +94,11 @@ class SuccessorHoldoutTests(unittest.TestCase):
                 "evidence_status": cohort.EVIDENCE_STATUS, "declaration_text_private": "Synthetic outings.",
                 "independence_basis_private": "Synthetic owner basis.", "outings": outings}
 
-    def legacy_inventory(self, overlapping_raw=None):
+    def legacy_inventory(self, overlapping_raw=None, *, recording_count=67):
         rows = []
         mapping = {}
-        for index in range(10):
-            name = f"legacy_{index}.mcap"
+        for index in range(recording_count):
+            name = f"legacy_{index}.MCAP" if index == 0 else f"legacy_{index}.mcap"
             mapping[name] = "legacy-donor"
             start = (30_000 + 200 * index) * SECOND
             raw = overlapping_raw if index == 0 and overlapping_raw else f"{100+index:064x}"
@@ -247,12 +247,12 @@ class SuccessorHoldoutTests(unittest.TestCase):
         self.assertEqual(self.execute("inspect")["status"], "a2_successor_holdout_metadata_ready")
         self.assertFalse(self.output.exists())
         report = self.execute("lock")
-        self.assertEqual((report["candidate_outings"], report["complete_condition_frames"], report["clock_pairs_checked"]), (2, 1002, 39))
+        self.assertEqual((report["candidate_outings"], report["complete_condition_frames"], report["clock_pairs_checked"]), (2, 1002, 153))
         self.assertEqual(report, self.execute("lock"))
         plan = json.loads((self.output / api.PLAN).read_bytes())
         lock = json.loads((self.output / api.LOCK).read_bytes())
         self.assertEqual(len(plan["consumed_holdouts"]["outings"]), 2)
-        self.assertEqual(len(plan["reviewed_legacy_exclusions"]["recordings"]), 10)
+        self.assertEqual(len(plan["reviewed_legacy_exclusions"]["recordings"]), 67)
         self.assertTrue(plan["capture_requires_sealed_policy_choices"])
         self.assertFalse(any(lock[key] for key in ("model_fit_authorized", "observed_read_authorized", "scoring_authorized")))
         self.assertEqual((self.original / "cohort.json").read_bytes(), previous)
@@ -321,6 +321,25 @@ class SuccessorHoldoutTests(unittest.TestCase):
             "source_interval_ns": None, "log_interval_ns": None, "evidence_reference_private": "Previous synthetic run."}]
         with self.assertRaisesRegex(ValueError, "prior_recording_overlap"):
             self.execute("lock")
+
+    def test_expanded_legacy_scope_refuses_the_early_map_and_incomplete_inventory(self):
+        self.request["legacy_development"] = self.legacy_inventory(recording_count=10)
+        with self.assertRaisesRegex(ValueError, "legacy_session_map_count expected=67 found=10"):
+            self.execute("inspect")
+        self.request["legacy_development"] = self.legacy_inventory()
+        path = self.project / "outputs/diagnostics/data/expanded_corpus_inventory_v0121/mcap_inventory.csv"
+        complete = path.read_bytes()
+        incomplete = b"\n".join(complete.splitlines()[:-1]) + b"\n"
+        path.write_bytes(incomplete)
+        self.request["legacy_development"]["inventory"] = registry.sha(incomplete)
+        with self.assertRaisesRegex(ValueError, "legacy_inventory_count expected=67 found=66"):
+            self.execute("lock")
+        mismatched = complete.replace(b"legacy_66.mcap", b"unmapped_66.mcap")
+        path.write_bytes(mismatched)
+        self.request["legacy_development"]["inventory"] = registry.sha(mismatched)
+        with self.assertRaisesRegex(ValueError, "legacy_inventory_scope"):
+            self.execute("lock")
+        self.assertFalse(self.output.exists())
 
     def test_exact_pair_resolution_is_required_for_prior_clock_overlap(self):
         _, identity, metadata = self.sources[0]
