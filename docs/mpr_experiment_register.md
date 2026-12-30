@@ -129,9 +129,11 @@ one successful lock per project catalogue. The distinct
 while the original cohort continues to bind development. The v2 lock replays
 the full count screen, binds the accepted 67-file expanded legacy corpus
 and preserves every flagged clock comparison and exact pair resolution.
-The metadata inspect reports unresolved evidence before publication.
-Bind the published successor lock
-digest before model and policy selection.
+The owner published the successor lock after the archived exclusion
+review. The [successor calibration-budget selection](a2_successor_budget_selection.md)
+binds its digest and the original matched budget catalogue before
+training. The private register records the actual lock receipt and
+the status of each planned arm.
 
 The original two-arm evaluator used five independent held outings as
 its inference floor. For the successor, fewer than six outings give a

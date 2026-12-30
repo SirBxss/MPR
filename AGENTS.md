@@ -1,6 +1,6 @@
 # MPR agent instructions
 
-## Current handoff — 29 December 2026
+## Current handoff — 30 December 2026
 
 Start with [current project status](docs/current_status.md), the
 [experiment register](docs/mpr_experiment_register.md) and the
@@ -13,19 +13,16 @@ evaluation. The owner replay reproduced the sealed result. The qualification
 loader verifies the artifacts produced for each fold and keeps fit-failure
 reasons. Preserve the frozen choices, fixed reference and all readiness rows.
 Keep per-arm findings, fit outcomes and sealed receipts in the private register.
-The owner completed the [recording screen](docs/existing_recording_screen.md)
-and declared the count-eligible drives distinct from one another and previous
-drives. The PR #81 review exposed gaps in matching prior recordings and
-detecting re-exports. The [v2 successor workflow](docs/a2_successor_holdout.md)
-replays the complete screen, compares both clocks, records explicit pair
-resolutions, and binds the legacy inventory and exposure exclusions.
-The owner checked the flagged screened pairs in Lichtblick. Verify the 67
-expanded legacy recording identities and any new flagged pairs before
-publishing a lock. Keep the receipt and digest in the private register.
-Reuse the original calibration subsets and keep the Stage 2-derived
-catalogue, fixed loss and nominal gates. Bind the
-prospective lock to the next all-model selection. Require the complete
-choice seal and the development-export reservation guard before custody.
+PR #81 merged and the owner published the [successor holdout lock](docs/a2_successor_holdout.md).
+The final metadata replay includes the expanded legacy inventory and
+both earlier recording batches. Keep the accepted plan and lock digests
+in the private register. Use the
+[successor calibration-budget selection](docs/a2_successor_budget_selection.md)
+to bind the approved lock to all matched subsets, the original nominal
+catalogue and the complete model roster. Refit each admitted recipe on
+its own subset under the new reviewed training authorization. Preserve
+each unavailable arm and failed attempt. Require the complete choice
+seal and the development-export reservation guard before custody.
 
 ## Owner checkout and implementation documentation
 

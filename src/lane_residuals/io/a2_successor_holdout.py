@@ -267,6 +267,29 @@ def _published(output: Path, seal: Path, expected_lock_sha256: str | None) -> tu
     return registry.decode(plan_raw), lock_pin
 
 
+def published_plan(project: Path, original_cohort_sha256: str, lock_sha256: str, plan_sha256: str) -> dict:
+    """Read the exact sealed successor plan without resolving any recording endpoint."""
+    directory = Path(project).absolute() / LOCATION / digest(original_cohort_sha256)
+    seal = directory.with_suffix(".sha256")
+    require(_private_bytes(seal) == (digest(lock_sha256) + "\n").encode(), "successor_lock_ledger_mismatch")
+    require(directory.is_dir() and directory.resolve() == directory and stat.S_IMODE(directory.stat().st_mode) == 0o700
+            and {path.name for path in directory.iterdir()} == {LOCK, PLAN, DECLARATION}, "successor_exact_lock_file_set")
+    lock_raw, plan_raw, request_raw = (_private_bytes(directory / name) for name in (LOCK, PLAN, DECLARATION))
+    require(registry.sha(lock_raw) == lock_sha256 and registry.sha(plan_raw) == digest(plan_sha256),
+            "successor_published_digest_mismatch")
+    lock, plan = registry.decode(lock_raw), registry.decode(plan_raw)
+    keys(lock, {"revision", "status", "plan_sha256", "original_cohort_sha256", "observed_outings", "owner_request_sha256",
+                "model_fit_authorized", "observed_read_authorized", "scoring_authorized"})
+    require(lock["status"] == "a2_successor_holdout_locked" and lock["revision"] == plan["revision"] == REVISION
+            and lock["plan_sha256"] == plan_sha256 and lock["original_cohort_sha256"] == original_cohort_sha256
+            and plan["original_cohort_sha256"] == original_cohort_sha256
+            and lock["owner_request_sha256"] == plan["owner_request_sha256"] == registry.sha(request_raw)
+            and lock["observed_outings"] == len(plan["outings"]) and plan["capture_requires_sealed_policy_choices"] is True
+            and all(lock[name] is False for name in ("model_fit_authorized", "observed_read_authorized", "scoring_authorized")),
+            "successor_published_plan_scope")
+    return plan
+
+
 def run(action: str, *, project: Path, source: Path, paths: EvidencePaths, owner_request: Path,
         request_sha256: str, expected_tree: str, expected_runtime: str,
         legacy_inventory: Path | None = None, expected_lock_sha256: str | None = None) -> dict:
