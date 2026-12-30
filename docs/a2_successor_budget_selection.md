@@ -20,7 +20,10 @@ score all frozen policies on common scenarios.
   window draw hash and both historical arms' selections. Compare the full
   loss vectors at absolute and relative tolerances of 1e-10. Save the AR
   draw-hash match separately so that numerical policy parity preserves
-  the distinction from bitwise sample equality.
+  the distinction from bitwise sample equality. `prepare` requires both
+  historical arms to have sampled and selected successfully in every
+  archived subset, with the digests, candidate indices and loss vectors
+  needed for replay. This check precedes the training claim and label access.
 - Refit the reviewed Gaussian, stationary AR, one-state AR, frozen-cap AR
   and Flow Matching recipes on each subset. Each flow uses its training
   subset's Gaussian scales, the same fixed architecture and 100 epochs.
@@ -33,7 +36,10 @@ score all frozen policies on common scenarios.
   reference controller. Record the two-state AIOHMM as ineligible under
   its sealed qualification and the historical three-state variant as
   unsupported for the matched comparison. Keep every failure with its
-  subset, model state and diagnostic evidence where available.
+  subset, model state and diagnostic evidence where available. A Flow fit,
+  refinement or sampling timeout makes that arm unavailable for its
+  subset. The remaining arms and subsets continue. Failed historical
+  baseline parity stops the study because it invalidates a prerequisite.
 - Use the published successor lock and capture-plan digests. Both
   original consumed outings and the successor roster remain outside
   the calibration labels. Recheck the latest development exposure
@@ -48,29 +54,46 @@ five calibration outings, evaluated on the same sequences of that outing, then
 subtract one. Report the five paired outing contrasts, their equal-outing
 mean and range, and sensitivity to leaving out each observed outing.
 Predeclare the inherited practical target of at most 2% excess loss.
-A lower-budget efficiency signal requires an eligible learned arm to
-meet this target while intact empirical windows at that same budget
-exceed it. Check complete matched support and nominal pass status before
-interpreting the contrast. With five independent outings the planned
-comparison is descriptive. Overlapping calibration subsets contribute
-within-outing variation and do not increase the number of independent
-evaluation units.
+The primary descriptive comparison is one-state AR and intact empirical
+windows at the one-outing budget. This carries forward the learned
+selector in the original two-arm design and asks about the largest
+predeclared reduction in calibration data. A primary signal requires its
+equal-outing mean to meet the target while the same-budget intact windows
+mean exceeds it. All five outings must have the complete matched subsets,
+the five-outing reference and passing nominal checks for these policies.
+An unavailable primary contrast stays unavailable.
+
+Report all budgets and the full roster together, including unavailable
+rows. The unconditional and conditional Gaussians, stationary and
+frozen-cap AR, and unconditional and conditional Flow Matching are
+secondary learned comparisons. Three- and five-outing results for
+one-state AR are also secondary. The diagonal Gaussian is a covariance
+ablation. Report it with the ordering controls, zero disturbance, the
+empirical baselines and fixed controller. No secondary result replaces
+the primary comparison. With five independent outings the comparison
+is descriptive. Overlapping calibration subsets contribute within-outing
+variation and do not increase the number of independent evaluation units.
 
 ## Owner execution
 
-1. Use the reviewed branch from the canonical MPR checkout and the
-   owner packet's `prepare` action. It verifies the immutable lock,
-   accepted model qualification and development inputs. The plan reads
-   only the allowlisted development covariate members of the numeric
-   archives. It prints the scope statement and plan digest.
-2. After independent review, exact-head CI and merge, sync the canonical
-   main checkout. Approve the prepared digest for `select` when the
-   printed statement accurately describes the team's use of prior
-   outcomes. The run claims this frozen comparison once and loads the
-   residual arrays of the five calibration donors. Each fit receives
-   only the subset's declared labels. Keep the directory and ledger
-   if a run is interrupted.
-3. Return `successor_budget_choices.private.json` or its digest and the
+1. After independent review, exact-head CI and merge, sync `main` in the
+   canonical MPR checkout. Run `prepare` from the current owner packet.
+   It verifies the immutable lock, accepted model qualification and
+   development inputs. The numeric archive reads are confined to
+   allowlisted development covariates. Keep the new plan digest and
+   preserve any earlier plan in its original directory.
+2. Run `select` with the prepared digest when the printed statement
+   accurately describes the team's use of previous and successor
+   outcomes. Approval acknowledges the completed comparison on the
+   original two outings and fixes the successor reporting plan. The run
+   claims the study once and loads the residual arrays of the five
+   calibration donors. Each fit receives only its subset's declared
+   labels. There are 32 Flow fits and their solver screens. Keep the
+   machine awake until they finish.
+3. If interrupted after the claim, preserve the directory, ledger and
+   diagnostics. This workflow has no resume. Another real attempt needs
+   its own reviewed revision that records both attempts.
+4. Return `successor_budget_choices.private.json` or its digest and the
    arm availability summary. A seal with unavailable selector trials
    preserves coverage and reasons for review. The later custody workflow
    verifies this seal and the eligibility roster, and enforces the

@@ -32,9 +32,12 @@ reproduced the comparison.
    verified lock and its evidence for the fresh observed evaluation.
 3. Prepare the [successor calibration-budget selection](docs/a2_successor_budget_selection.md)
    from the original labelled development outings. Use all 16 matched
-   subsets and record every qualified model and unavailable arm.
-   Approve the sealed design before fitting and seal all selected
-   policies before observed custody.
+   subsets and record every qualified model and unavailable arm. PR #82
+   captures Flow timeouts per subset and checks both historical arms
+   before training. The primary descriptive comparison is one-state AR
+   and intact empirical windows at one outing. Report the full roster
+   at every budget. Approve the final prepared digest before fitting
+   and seal the policies before observed custody.
 
 The v2 successor lock has a separate path from the original cohort. Bind
 its published digest before calibration selection. The original lock

@@ -24,9 +24,14 @@ older recording-batch evidence. The owner published the private
 the private experiment register. The next
 [calibration-budget selection](a2_successor_budget_selection.md)
 binds that lock to every matched development subset and all eligible
-models. Its preparation, owner approval and sealed choices precede
-observed custody. Continue drafting the completed development and
-observed controller analyses alongside this preparation.
+models. The PR #82 review update handles Flow timeouts within each subset
+and verifies that both archived replay arms are available before drawing
+on calibration labels. It predeclares one-state AR and intact windows at
+one calibration outing as the primary descriptive comparison and keeps
+every model and budget in the report. Corrected-head review and CI, owner
+approval and sealed choices precede observed custody. Continue drafting
+the completed development and observed controller analyses alongside
+this preparation.
 
 ## Owner checkout
 

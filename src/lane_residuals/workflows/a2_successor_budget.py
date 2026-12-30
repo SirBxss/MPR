@@ -35,12 +35,14 @@ INCOMPLETE = "a2_successor_budget_choices_sealed_with_unavailable_arms"
 BASELINE_LOSS_TOLERANCE = 1e-10
 UNAVAILABLE = {"source_arm_unavailable", "transform_unavailable", "fit_or_sampling_failed", "fit_not_converged"}
 OWNER_STATEMENT = (
-    "Approve the fixed training-only calibration design. The two consumed original final outings and the "
-    "five successor evaluation outings, their residuals and observed planner outcomes were excluded from "
-    "the calibration labels, fit recipes, parameter selection and reporting decisions for this run."
+    "Approve the fixed training-only design and reporting plan. The two original final outings have already "
+    "been scored. Their residuals and scores were excluded from fitting, configuring and selecting policies "
+    "for this study. The five successor outings' residuals and observed planner outcomes remain unseen and "
+    "did not inform this design. The primary descriptive comparison is one-state AR and intact empirical "
+    "windows at one calibration outing. All arms and budgets will be reported."
 )
 PROTOCOL = {
-    "revision": "a2-successor-matched-whole-outing-selection-v1",
+    "revision": "a2-successor-matched-whole-outing-selection-v2",
     "budget_sizes": list(budget.BUDGETS), "selector_roster": list(roster.ROSTER),
     "sample_draws": budget.DRAWS, "prefix_draws": budget.PREFIX, "sampling_seed": budget.SEED,
     "historical_design": budget.PROTOCOL["candidate_design"],
@@ -56,7 +58,18 @@ PROTOCOL = {
     "practical_margin": budget.MARGIN, "reporting_unit": "independent_physical_outing",
     "reporting_mode": "descriptive_five_outings",
     "uncertainty": "paired_outing_values_equal_outing_macro_range_and_leave_one_out_sensitivity",
-    "lower_budget_signal": "learned_mean_within_positive_margin_and_same_budget_intact_windows_mean_above_margin",
+    "observed_comparisons": {
+        "primary_learned_arm": "one_state_ar", "primary_calibration_budget": 1,
+        "same_budget_baseline": roster.REFERENCE,
+        "secondary_learned_arms": ["unconditional_gaussian", "conditional_gaussian", "stationary_ar",
+                                   "frozen_cap_ar", "unconditional_flow", "conditional_flow"],
+        "baseline_and_control_arms": [roster.REFERENCE, "empirical", "zero_disturbance", roster.FIXED,
+                                      "diagonal_gaussian", "stationary_ar_permuted", "one_state_ar_permuted",
+                                      "frozen_cap_ar_time_shuffled", "empirical_windows_shuffled"],
+        "reporting_rule": "report_every_arm_and_budget_with_no_substitution_for_primary",
+    },
+    "lower_budget_signal": "primary_mean_at_most_margin_and_same_budget_intact_windows_mean_above_margin",
+    "primary_signal_requires": "all_five_outings_with_complete_matched_subset_and_reference_nominal_passes",
     "failure_rule": "retain_unavailable_arms_and_every_attempt_no_efficiency_claim_from_missing_pairs",
     "observed_outcomes_opened": False, "custody_authorized": False,
 }
@@ -130,6 +143,7 @@ def _prepare(args, pins, qualification_path, qualification_pin, lock_pin, holdou
     equal(old_choices["identity"], old_plan["identity"], "successor_budget_historical_choice_identity")
     equal(old_plan["protocol"], budget.PROTOCOL, "successor_budget_historical_protocol")
     equal([row["calibration_outings"] for row in old_choices["trials"]], memberships, "successor_budget_historical_trials")
+    _require_replayable_arms(old_choices["trials"], len(old_plan["catalogue"]))
     for key in ("original_experiment_sha256", "stage2_landscape_sha256", "held_cohort_sha256", "solver_versions"):
         equal(old_plan["identity"][key], verified.identity[key], "successor_budget_historical_identity")
 
@@ -172,6 +186,21 @@ def prepare(**kwargs):
     prepared.output.mkdir(mode=0o700, exist_ok=False)
     write(prepared.output / PLAN, prepared.plan)
     return prepared.plan
+
+
+def _require_replayable_arms(trials, catalogue_count):
+    """Reject historical receipts without both complete replay baselines before fitting."""
+    for row in trials:
+        for name in budget.ARMS:
+            sampling = row["sampling"].get(name, {})
+            choice = row["choices"].get(name, {})
+            require(sampling.get("status") == "sampled" and choice.get("status") == "selected",
+                    "successor_budget_historical_arms_available")
+            digest(sampling.get("draw_sha256"))
+            losses = np.asarray(choice.get("losses_by_candidate_full_and_prefix"), dtype=float)
+            require(losses.shape == (catalogue_count, 2) and np.isfinite(losses).all()
+                    and all(type(choice.get(key)) is int and 0 <= choice[key] < catalogue_count
+                            for key in ("candidate", "prefix_candidate")), "successor_budget_historical_arms_replay_fields")
 
 
 def _historical_parity(old, records, choices):

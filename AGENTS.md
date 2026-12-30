@@ -19,10 +19,14 @@ both earlier recording batches. Keep the accepted plan and lock digests
 in the private register. Use the
 [successor calibration-budget selection](docs/a2_successor_budget_selection.md)
 to bind the approved lock to all matched subsets, the original nominal
-catalogue and the complete model roster. Refit each admitted recipe on
-its own subset under the new reviewed training authorization. Preserve
-each unavailable arm and failed attempt. Require the complete choice
-seal and the development-export reservation guard before custody.
+catalogue and the complete model roster. PR #82 preparation requires
+both historical replay arms in all 16 subsets. Refit each admitted recipe
+on its own subset under the reviewed training authorization. Preserve Flow
+timeouts as unavailable arm records and keep failed attempts. The primary
+observed contrast is one-state AR and intact empirical windows at one
+calibration outing. Carry forward every secondary, control and unavailable
+row without replacing the primary. Require the complete choice seal and
+the development-export reservation guard before custody.
 
 ## Owner checkout and implementation documentation
 

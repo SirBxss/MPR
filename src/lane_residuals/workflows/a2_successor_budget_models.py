@@ -20,7 +20,8 @@ from .locked_development_export import write
 from .matched_ar_variants import _one_state_coefficient_parity
 from .sequence_aiohmm import RESTART_SEED_STRIDE, _fit_restarts
 
-FIT_ERRORS = (ValueError, RuntimeError, ArithmeticError, np.linalg.LinAlgError)
+# The fixed Flow fitting and sampling limits report TimeoutError.
+FIT_ERRORS = (ValueError, RuntimeError, ArithmeticError, TimeoutError, np.linalg.LinAlgError)
 
 
 def fit_banks(blocks, members, panel, conditions, offsets, directory: Path, subset_index: int):
