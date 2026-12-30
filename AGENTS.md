@@ -1,6 +1,6 @@
 # MPR agent instructions
 
-## Current handoff — 28 December 2026
+## Current handoff — 29 December 2026
 
 Start with [current project status](docs/current_status.md), the
 [experiment register](docs/mpr_experiment_register.md) and the
@@ -14,11 +14,18 @@ loader verifies the artifacts produced for each fold and keeps fit-failure
 reasons. Preserve the frozen choices, fixed reference and all readiness rows.
 Keep per-arm findings, fit outcomes and sealed receipts in the private register.
 The owner completed the [recording screen](docs/existing_recording_screen.md)
-for the available corpus. Use the verified count reports. Determine physical
-outing membership and exposure before freezing a budget protocol. With limited
-fresh support, use a descriptive observed comparison
-where feasible and declare development resampling analyses explicitly. Carry
-the sealed development and observed controller results into the drafts now.
+and declared the count-eligible drives distinct from one another and previous
+drives. The PR #81 review exposed gaps in matching prior recordings and
+detecting re-exports. The [v2 successor workflow](docs/a2_successor_holdout.md)
+replays the complete screen, compares both clocks, records explicit pair
+resolutions, and binds the legacy inventory and exposure exclusions.
+The owner checked the flagged screened pairs in Lichtblick. Verify the 67
+expanded legacy recording identities and any new flagged pairs before
+publishing a lock. Keep the receipt and digest in the private register.
+Reuse the original calibration subsets and keep the Stage 2-derived
+catalogue, fixed loss and nominal gates. Bind the
+prospective lock to the next all-model selection. Require the complete
+choice seal and the development-export reservation guard before custody.
 
 ## Owner checkout and implementation documentation
 
@@ -76,8 +83,8 @@ evaluation cohorts. Keep the original lock unchanged at its recorded
 path for development replay. The claim is scoped to the original study
 directory. Keep the exposures in the private owner record. Development
 reservations or publications for these recordings would invalidate the
-legacy development loader. A reviewed cohort and registry amendment
-must precede a successor lock and new independent calibration selection.
+legacy development loader. Use the reviewed evaluation-only successor lock
+and its historical exclusion checks before new independent selection.
 See the [experiment register](docs/mpr_experiment_register.md) and
 [comparison runbook](docs/a2_held_planner_comparison.md).
 

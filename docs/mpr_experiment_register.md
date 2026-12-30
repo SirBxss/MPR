@@ -123,20 +123,23 @@ locked development cohort. Retain the current registry history for
 these outings pending a reviewed successor protocol. See the
 [development loader](../src/lane_residuals/io/locked_development.py).
 
-The current generic cohort command accepts one successful lock per
-project catalogue. A later independent study needs a reviewed cohort
-and registry amendment that retains the original lock, records consumed
-holdouts and supports a successor lock. Use that amendment to verify
-disjoint recording identities and session links, then bind the new
-prospective lock before model and policy selection. See the
-[cohort runbook](generic_cohort_v01914.md).
+The original [generic cohort command](generic_cohort_v01914.md) creates
+one successful lock per project catalogue. The distinct
+[successor lock](a2_successor_holdout.md) anchors the new observed roster
+while the original cohort continues to bind development. The v2 lock replays
+the full count screen, binds the accepted 67-file expanded legacy corpus
+and preserves every flagged clock comparison and exact pair resolution.
+The metadata inspect reports unresolved evidence before publication.
+Bind the published successor lock
+digest before model and policy selection.
 
-The existing budget evaluator requires at least five independent held
-outings for inferential reporting. Under the current split rule that
-means at least 20 technically eligible new outings in scope, with at
-least five unexposed candidates for the final roles. Check reference
-quality, session independence and usable support before declaring the
-reporting mode.
+The original two-arm evaluator used five independent held outings as
+its inference floor. For the successor, fewer than six outings give a
+minimum two-sided exact sign-flip p-value above 0.05, so report the
+comparison descriptively. Six outings only make a smaller p-value
+arithmetically possible. Predeclare the practical margin, contrast family
+and uncertainty procedure. Check reference quality and usable planner
+support before scoring.
 
 ## Next comparison
 
