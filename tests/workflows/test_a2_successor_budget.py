@@ -36,6 +36,9 @@ class ModelTrials(unittest.TestCase):
         reported = [comparison["primary_learned_arm"], *comparison["secondary_learned_arms"],
                     *comparison["baseline_and_control_arms"]]
         self.assertCountEqual(reported, [*roster.SELECTORS, roster.FIXED])
+        self.assertEqual(set(workflow.PROTOCOL["selector_roster"]) - set(reported),
+                         {"two_state_aiohmm", "three_state_aiohmm"})
+        self.assertEqual(comparison["reporting_rule"], "report_every_arm_and_budget_with_no_substitution_for_primary")
 
     def test_ar_checksum_difference_still_requires_exact_policy_and_loss_parity(self):
         names = ("empirical_windows", "one_state_ar")
@@ -271,6 +274,7 @@ class SelectionBinding(unittest.TestCase):
                 expected = sorted([trial["subset_index"], name, row["candidate"], row["prefix_candidate"]]
                                   for name, row in trial["choices"].items() if row["status"] == "selected")
                 self.assertEqual(trial["native_parity"]["checked_choices"], expected)
+                self.assertEqual(set(trial["historical_two_arm_parity"]), {"empirical_windows", "one_state_ar"})
             with self.assertRaisesRegex(RegistryError, "successor_budget_preserve_attempt"):
                 workflow.select(**kwargs, approved_plan_sha256=approval)
             next_output = old.root / "duplicate_successor"

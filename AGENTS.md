@@ -1,6 +1,6 @@
 # MPR agent instructions
 
-## Current handoff — 30 December 2026
+## Current handoff — 31 December 2026
 
 Start with [current project status](docs/current_status.md), the
 [experiment register](docs/mpr_experiment_register.md) and the
@@ -25,8 +25,14 @@ on its own subset under the reviewed training authorization. Preserve Flow
 timeouts as unavailable arm records and keep failed attempts. The primary
 observed contrast is one-state AR and intact empirical windows at one
 calibration outing. Carry forward every secondary, control and unavailable
-row without replacing the primary. Require the complete choice seal and
-the development-export reservation guard before custody.
+row without replacing the primary. PR #82 merged and the owner sealed
+all 16 subsets with zero unavailable selector trials. Preserve the
+approved plan and choice seal. The
+[successor observed workflow](docs/a2_successor_observed.md) binds them
+to the published lock. Use the reservation guards, approved custody
+and exclusive capture and scoring claims. Freeze context selection
+and the nominal-anchor definition before capture. Report all 18 rows
+with complete matched support for the primary descriptive comparison.
 
 ## Owner checkout and implementation documentation
 

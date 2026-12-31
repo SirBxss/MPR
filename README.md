@@ -1,6 +1,6 @@
 # Minimal Path-Residual Model (MPR)
 
-## Current study — 30 December 2026
+## Current study — 31 December 2026
 
 Open `~/PycharmProjects/MPR` in PyCharm. After each GitHub merge, update
 its `main` branch using the [checkout steps](docs/current_status.md#owner-checkout).
@@ -30,14 +30,13 @@ reproduced the comparison.
 2. PR #81 merged and the owner published the
    [successor holdout lock](docs/a2_successor_holdout.md). Keep the
    verified lock and its evidence for the fresh observed evaluation.
-3. Prepare the [successor calibration-budget selection](docs/a2_successor_budget_selection.md)
-   from the original labelled development outings. Use all 16 matched
-   subsets and record every qualified model and unavailable arm. PR #82
-   captures Flow timeouts per subset and checks both historical arms
-   before training. The primary descriptive comparison is one-state AR
-   and intact empirical windows at one outing. Report the full roster
-   at every budget. Approve the final prepared digest before fitting
-   and seal the policies before observed custody.
+3. The owner completed the [successor calibration-budget selection](docs/a2_successor_budget_selection.md)
+   under PR #82 with all 16 subsets sealed and zero unavailable selector
+   trials. Preserve the plan, choice digest and shared training claim.
+4. Use the [successor observed comparison](docs/a2_successor_observed.md)
+   to prepare custody, capture the reserved outings and score the
+   sealed policies after review, CI and owner approval. Report the
+   one-outing AR and intact-window primary contrast and all 18 rows.
 
 The v2 successor lock has a separate path from the original cohort. Bind
 its published digest before calibration selection. The original lock

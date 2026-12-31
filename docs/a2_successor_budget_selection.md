@@ -105,3 +105,7 @@ scoring work. The native planner also verifies the selected and prefix
 policies. The fit and selection stage contains no observed archive
 consumer. Preserve the original rate and joint benchmarks and the
 two-arm budget receipt as separate evidence.
+
+PR #82 merged and the owner sealed all 16 subsets with zero unavailable
+selector trials. Use the [successor observed comparison](a2_successor_observed.md)
+for the next phase and keep this training attempt in place.

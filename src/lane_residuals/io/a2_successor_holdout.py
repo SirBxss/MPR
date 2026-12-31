@@ -15,6 +15,7 @@ from ..domain.artifact_registry import digest, keys, require
 from . import a2_matched_budget as held, artifact_registry as registry, development_experiment as experiment
 from . import a2_successor_screen as screen
 from .a2_successor_exposure import exposure_snapshot
+from .a2_successor_reservation import LOCATION
 from .numeric_export_inputs import equal, read_bytes
 from ..workflows.development_experiment import project_lock, source_guard
 
@@ -22,7 +23,6 @@ REVISION = "a2-successor-evaluation-holdout-v2"
 PLAN = "capture_plan.private.json"
 LOCK = "successor_holdout.private.json"
 DECLARATION = "owner_request.private.json"
-LOCATION = Path("data/catalog/private/a2_successor_holdouts")
 EVIDENCE = {"experiment", "budget_plan", "consumed_claim", "consumed_manifest", "screen"}
 
 

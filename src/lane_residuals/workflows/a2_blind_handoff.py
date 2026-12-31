@@ -209,7 +209,8 @@ def _capture(recording: Recording, scratch: Path, expected_state: tuple) -> list
     return candidates
 
 
-def _archive(recording: Recording, candidates: list[dict], output: Path, producer: dict) -> dict:
+def _archive(recording: Recording, candidates: list[dict], output: Path, producer: dict, *,
+             require_eligible: bool = True) -> dict:
     oid = recording.outing_id
     folder = output / oid
     folder.mkdir(mode=0o700)
@@ -250,7 +251,7 @@ def _archive(recording: Recording, candidates: list[dict], output: Path, produce
     handoff._validate_rows(rows, groups, entry)
     spec = reader.Outing(oid, "", archive, archive_pin, entry["geometry_profile_count"], rows)
     supported = policy.scenarios(spec, decoded["conditions"])
-    require(bool(supported), "blind_export_no_eligible_evaluation_sequences")
+    require(not require_eligible or bool(supported), "blind_export_no_eligible_evaluation_sequences")
     _write_private(rows_path, rows)
     entry["row_manifest_sha256"] = experiment.sha(rows_path)
     _write_private(receipt, {**producer, "outing_id": oid, "raw_sha256_by_recording": groups,

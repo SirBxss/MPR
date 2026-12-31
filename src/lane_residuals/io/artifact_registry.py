@@ -12,6 +12,7 @@ import tempfile
 import time
 
 from ..domain import artifact_registry as policy, numeric_export as numeric
+from .a2_successor_reservation import reserved_raws
 from .numeric_export_inputs import _registration, read_bytes, read_json, canonical, equal
 from .generic_dataset import load_generic_archive, _frozen
 from ..workflows.recording_ingestion import _runtime
@@ -349,6 +350,11 @@ def _import_evidence_locked(manifest_path, *, project_root, output_directory, pr
     keys(manifest, {"contract_revision", "registrations", "archives", "relationships", "additional_authorizations"})
     require(manifest["contract_revision"] == policy.MANIFEST_REVISION)
     require(all(type(manifest[k]) is list and len(manifest[k]) <= policy.MAX_EVENTS for k in ("registrations", "archives", "relationships", "additional_authorizations")))
+    reserved = reserved_raws(project)
+
+    def assert_development_raws(raws):
+        require(not reserved.intersection(raws), "registry_successor_holdout_reserved")
+
     def add(event):
         if event not in events:
             require(len(events) < policy.MAX_EVENTS, "registry_event_limit")
@@ -358,6 +364,7 @@ def _import_evidence_locked(manifest_path, *, project_root, output_directory, pr
     for entry in [*manifest["registrations"], *manifest["archives"]]:
         checkpoint()
         spec, reg, _ = _registration(entry["registration_directory"])
+        assert_development_raws(row["raw_sha256"] for row in reg["recordings"])
         store.raw_paths.update(r["canonical_path_private"] for r in reg["recordings"])
         store.raw_paths.update(r["local_path_private"] for r in spec["recordings"])
     # Registrations are read before other evidence so raw paths can be excluded.
@@ -366,6 +373,7 @@ def _import_evidence_locked(manifest_path, *, project_root, output_directory, pr
         folder = Path(entry["registration_directory"]).expanduser().absolute()
         spec, reg, pin = _registration(folder)
         require(pin == digest(entry["expected_registration_sha256"]), "registry_registration_digest_mismatch")
+        assert_development_raws(row["raw_sha256"] for row in reg["recordings"])
         store.raw_paths.update(r["canonical_path_private"] for r in reg["recordings"])
         store.raw_paths.update(r["local_path_private"] for r in spec["recordings"])
         files = {name: store.add(folder/name, pin if name == "registration.json" else reg["source_specification_sha256"]) for name in sorted(REGISTRATION_FILES)}
@@ -379,6 +387,7 @@ def _import_evidence_locked(manifest_path, *, project_root, output_directory, pr
         keys(entry, ARCHIVE_INPUT_FIELDS)
         folder, numeric_dir = Path(entry["registration_directory"]), Path(entry["export_directory"])
         spec, reg, reg_pin = _registration(folder)
+        assert_development_raws(row["raw_sha256"] for row in reg["recordings"])
         store.raw_paths.update(r["canonical_path_private"] for r in reg["recordings"])
         store.raw_paths.update(r["local_path_private"] for r in spec["recordings"])
         paths = {"registration/registration.json": (folder/"registration.json", reg_pin),
@@ -392,6 +401,10 @@ def _import_evidence_locked(manifest_path, *, project_root, output_directory, pr
             "numeric/candidate_audit.json": (numeric_dir/"candidate_audit.json", None),
             "numeric/residuals.npz": (numeric_dir/"residuals.npz", None)}
         require(not numeric_dir.is_symlink() and {p.name for p in numeric_dir.iterdir()} == {"numeric_export.json", "candidate_audit.json", "residuals.npz"}, "registry_numeric_file_set")
+        if reserved:
+            summary_pin = store.add(*paths["numeric/numeric_export.json"])
+            summary = decode(store.objects[summary_pin])
+            assert_development_raws(row["raw_sha256"] for row in summary["recordings"])
         add({"kind": "archive", "files": {name: store.add(path, expected) for name, (path, expected) in paths.items()}})
     # All currently adopted project authorizations are captured, even unrun/failed.
     authorization_dir = project/"config/private"
@@ -406,14 +419,19 @@ def _import_evidence_locked(manifest_path, *, project_root, output_directory, pr
                 value.get("purpose") == numeric.AUTHORIZATION_PURPOSE)) or path.name.startswith("numeric_export_authorization_"):
             store.add(path, pin)
             if authorization(value):
+                assert_development_raws(value["authorized_raw_sha256"])
                 add({"kind": "authorization", "sha256": pin})
     for entry in manifest["additional_authorizations"]:
         keys(entry, {"path", "expected_sha256"})
         pin = store.add(entry["path"], entry["expected_sha256"])
-        if authorization(decode(store.objects[pin])):
+        value = decode(store.objects[pin])
+        if authorization(value):
+            assert_development_raws(value["authorized_raw_sha256"])
             add({"kind": "authorization", "sha256": pin})
     for claim in manifest["relationships"]:
         keys(claim, {"left", "right", "status", "evidence"})
+        assert_development_raws(node.removeprefix("raw:") for node in (claim["left"], claim["right"])
+                                if type(node) is str and node.startswith("raw:"))
         require(type(claim["evidence"]) is list)
         evidence = []
         for entry in claim["evidence"]:

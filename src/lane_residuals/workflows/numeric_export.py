@@ -14,6 +14,7 @@ import numpy as np
 
 from ..domain import numeric_export as policy
 from ..domain.recording_ingestion import RecordingIngestionError, source_declaration_status
+from ..io.a2_successor_reservation import reserved_for_paths
 from ..io import recording_decode_check as decoder
 from ..io.bounded_recording_readiness import REVISION as READINESS_REVISION, ScientificSink
 from ..io.numeric_export_inputs import equal, load_inputs, read_bytes
@@ -214,6 +215,9 @@ def _publish(output, scratch, context, rows, candidates, start_resources, raw_st
 
 def run_export(arguments):
     context = load_inputs(arguments)
+    paths = (Path.cwd(), context.registration_directory, arguments.exposure_authorization, arguments.output_directory)
+    raw_ids = {row["raw_sha256"] for row in context.registration["recordings"]}
+    policy.require(not raw_ids.intersection(reserved_for_paths(*paths)), "numeric_successor_holdout_reserved")
     output, scratch, start_resources = _preflight(arguments, context)
     rows, candidates, raw_states = [], [], []
     for index, (identity, declaration, inventory, decode, old) in enumerate(zip(context.registration["recordings"],
@@ -223,6 +227,7 @@ def run_export(arguments):
         sink, observer = None, None
         path = Path(identity["canonical_path_private"])
         try:
+            policy.require(identity["raw_sha256"] not in reserved_for_paths(*paths), "numeric_successor_holdout_reserved")
             _resources(scratch, initial=True)
             LOGGER.info("Verifying raw bytes %d/%d for numeric export", index, len(context.inventories))
             with path.open("rb") as stream:
@@ -268,6 +273,7 @@ def run_export(arguments):
         rows.append(row)
     try:
         context.unchanged()
+        policy.require(not raw_ids.intersection(reserved_for_paths(*paths)), "numeric_successor_holdout_reserved")
         _raw_unchanged(raw_states)
     except Exception as error:
         for row in rows:
