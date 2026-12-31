@@ -59,6 +59,10 @@ during the separate custody stage.
 
 ## Before numerical evaluation
 
+The owner published this lock on the reviewed main checkout. Use the
+[successor calibration-budget selection](a2_successor_budget_selection.md)
+to prepare and seal the next training-only run.
+
 Bind the lock to the current budget-study protocol and all model eligibility
 checks. Refit within each declared whole-outing budget and log any
 unavailable variant and its reason. Freeze all qualified arms' matched

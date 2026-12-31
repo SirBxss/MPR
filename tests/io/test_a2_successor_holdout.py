@@ -251,6 +251,9 @@ class SuccessorHoldoutTests(unittest.TestCase):
         self.assertEqual(report, self.execute("lock"))
         plan = json.loads((self.output / api.PLAN).read_bytes())
         lock = json.loads((self.output / api.LOCK).read_bytes())
+        self.assertEqual(api.published_plan(self.project, self.cohort_pin, report["lock_sha256"], report["plan_sha256"]), plan)
+        with self.assertRaisesRegex(ValueError, "successor_published_digest_mismatch"):
+            api.published_plan(self.project, self.cohort_pin, report["lock_sha256"], "0" * 64)
         self.assertEqual(len(plan["consumed_holdouts"]["outings"]), 2)
         self.assertEqual(len(plan["reviewed_legacy_exclusions"]["recordings"]), 67)
         self.assertTrue(plan["capture_requires_sealed_policy_choices"])

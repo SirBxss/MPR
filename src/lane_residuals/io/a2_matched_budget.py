@@ -53,7 +53,7 @@ class HeldArchive:
 
 def development_evidence(args, inputs, source, output, watched, *, selection_zip, selection_sha256,
                          stage2_directory, stage2_sha256, stage2_evaluation_sha256,
-                         held_cohort_sha256=None) -> DevelopmentEvidence:
+                         held_cohort_sha256=None, check_runtime=None) -> DevelopmentEvidence:
     from ..workflows import a2_continuous_rate as rate_workflow, a2_joint_weights as joint_workflow
 
     directory = original.metadata_path(stage2_directory)
@@ -61,7 +61,10 @@ def development_evidence(args, inputs, source, output, watched, *, selection_zip
     registry.separate_output(output, [directory, selection_zip])
     watched[selection_zip] = file_state(selection_zip)
     accepted = rate_io.accepted_grid(selection_zip, selection_sha256)
-    require(accepted.runtime_versions == source["consumer_runtime_versions"], "matched_budget_calibration_runtime")
+    if check_runtime is None:
+        require(accepted.runtime_versions == source["consumer_runtime_versions"], "matched_budget_calibration_runtime")
+    else:
+        check_runtime(source["consumer_runtime_versions"], accepted.runtime_versions)
     stage2 = pinned(directory / joint_workflow.LANDSCAPE, stage2_sha256, watched)
     previous = stage2["identity"]
     producer = previous["source"]
@@ -69,7 +72,7 @@ def development_evidence(args, inputs, source, output, watched, *, selection_zip
     equal({k: previous[k] for k in identity if k != "source"},
           {k: v for k, v in identity.items() if k != "source"}, "matched_budget_stage2_development_identity")
     require(producer["consumer_git_tree"] == STAGE2_TREE and producer["consumer_runtime_source_sha256"] == STAGE2_RUNTIME
-            and producer["consumer_runtime_versions"] == source["consumer_runtime_versions"],
+            and producer["consumer_runtime_versions"] == accepted.runtime_versions,
             "matched_budget_stage2_source")
     solver = {name: version(name) for name in ("casadi", "scipy")}
     require(solver == previous["solver_versions"], "matched_budget_stage2_solver_versions")

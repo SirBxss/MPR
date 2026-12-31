@@ -104,6 +104,7 @@ subject to a supervisor-visible scope decision. See the
 | Split-matched AR variant qualification | PR #77 merged. The owner completed the sealed attempt on the original development folds. Use the private outcome and diagnostics for the matched roster | [Matched AR variant workflow](matched_ar_variants.md) |
 | Matched development planner comparison, PR #78 | Completed. Repeated the Stage 1 rate search and re-scored the sealed Stage 2 choices. Evaluated the roster on a simulated reference bank from the original development donors | [Matched-model protocol](a2_matched_model_roster.md), private companion |
 | Matched roster workflow verification | Synthetic selection-to-evaluation regression and qualification archive tests cover legitimate failed-fit records and missing required artifacts | [Workflow regression and qualification evidence](a2_matched_model_roster.md#workflow-regression-and-qualification-evidence) |
+| Successor calibration-budget study, PR #82 | Prospective. Five evaluation outings reserved. All 16 matched calibration subsets use the complete eligible roster and historical two-arm replay. Review update protects subset results from individual Flow timeouts. Training and observed scoring pending | [Selection protocol and primary comparison](a2_successor_budget_selection.md), private companion |
 
 ## Eligibility for a new independent evaluation
 
@@ -129,9 +130,15 @@ one successful lock per project catalogue. The distinct
 while the original cohort continues to bind development. The v2 lock replays
 the full count screen, binds the accepted 67-file expanded legacy corpus
 and preserves every flagged clock comparison and exact pair resolution.
-The metadata inspect reports unresolved evidence before publication.
-Bind the published successor lock
-digest before model and policy selection.
+The owner published the successor lock after the archived exclusion
+review. The [successor calibration-budget selection](a2_successor_budget_selection.md)
+binds its digest and the original matched budget catalogue before
+training. Both historical arms must be reproducible in all subsets. The
+primary descriptive comparison uses one-state AR and intact empirical
+windows at the one-outing budget with the five-outing window policy as
+the reference. Secondary arms, budgets, controls and unavailable variants
+remain in the report. The private register records the lock receipt and
+the status of each planned arm.
 
 The original two-arm evaluator used five independent held outings as
 its inference floor. For the successor, fewer than six outings give a

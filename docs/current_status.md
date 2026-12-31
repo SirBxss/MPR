@@ -1,6 +1,6 @@
 # Current project status
 
-## Current handoff — 29 December 2026
+## Current handoff — 30 December 2026
 
 PR #77 merged after review and exact-head CI. The owner completed the
 sealed [matched AR qualification](matched_ar_variants.md) and its private
@@ -17,18 +17,21 @@ the results and readiness. The PR #79 regression and owner run reproduced
 the comparison. Full-development readiness and budget-specific readiness
 require their own evidence.
 
-PR #80 merged and the owner synced the canonical checkout. The owner
-confirmed that the passing drives are separate from one another and from
-previously used drives. The PR #81 review identified overlap and provenance
-checks needed before the successor lock. The
-[v2 workflow](a2_successor_holdout.md) replays the archived counts and original
-registry history, shows unresolved clock comparisons and checks the accepted
-legacy inventory. The owner checked the flagged screened pairs in Lichtblick.
-The first owner inspect hit a count check inherited from the early ten-file
-cohort. The corrected check uses the accepted 67-file expanded corpus.
-Replay the legacy inventory check in the canonical checkout before
-publishing the lock. Continue drafting the completed development and
-observed controller analyses alongside this preparation.
+PR #80 merged and the owner synced the canonical checkout. PR #81
+merged after checking the flagged pairs, expanded legacy corpus and
+older recording-batch evidence. The owner published the private
+[successor holdout lock](a2_successor_holdout.md). Keep its receipt in
+the private experiment register. The next
+[calibration-budget selection](a2_successor_budget_selection.md)
+binds that lock to every matched development subset and all eligible
+models. The PR #82 review update handles Flow timeouts within each subset
+and verifies that both archived replay arms are available before drawing
+on calibration labels. It predeclares one-state AR and intact windows at
+one calibration outing as the primary descriptive comparison and keeps
+every model and budget in the report. Corrected-head review and CI, owner
+approval and sealed choices precede observed custody. Continue drafting
+the completed development and observed controller analyses alongside
+this preparation.
 
 ## Owner checkout
 
