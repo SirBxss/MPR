@@ -1,6 +1,6 @@
 # Minimal Path-Residual Model (MPR)
 
-## Current study — 31 December 2026
+## Current study — 1 January 2027
 
 Open `~/PycharmProjects/MPR` in PyCharm. After each GitHub merge, update
 its `main` branch using the [checkout steps](docs/current_status.md#owner-checkout).
@@ -25,18 +25,18 @@ experiment register records the per-arm results, readiness decisions
 and paired simulation uncertainty. The PR #79 regression and owner replay
 reproduced the comparison.
 
-1. Use the completed comparison and its sealed evidence in the thesis
-   and paper drafts, with simulated and observed results labelled.
-2. PR #81 merged and the owner published the
-   [successor holdout lock](docs/a2_successor_holdout.md). Keep the
-   verified lock and its evidence for the fresh observed evaluation.
-3. The owner completed the [successor calibration-budget selection](docs/a2_successor_budget_selection.md)
-   under PR #82 with all 16 subsets sealed and zero unavailable selector
-   trials. Preserve the plan, choice digest and shared training claim.
-4. Use the [successor observed comparison](docs/a2_successor_observed.md)
-   to prepare custody, capture the reserved outings and score the
-   sealed policies after review, CI and owner approval. Report the
-   one-outing AR and intact-window primary contrast and all 18 rows.
+1. Preserve the [successor holdout lock](docs/a2_successor_holdout.md)
+   from PR #81 and the [calibration-budget choices](docs/a2_successor_budget_selection.md)
+   sealed for all 16 subsets under PR #82.
+2. The owner completed the [successor observed comparison](docs/a2_successor_observed.md)
+   under PR #83. The private experiment register holds the aggregate
+   results for all 18 roster entries at each budget, including the
+   unavailable entries. Treat the five scored outings as already exposed
+   in future independence checks.
+3. Use the completed results in the thesis and paper drafts. Report the
+   prespecified one-outing AR versus intact-window contrast alongside
+   the full roster. Label simulated development and descriptive observed
+   comparisons separately.
 
 The v2 successor lock has a separate path from the original cohort. Bind
 its published digest before calibration selection. The original lock

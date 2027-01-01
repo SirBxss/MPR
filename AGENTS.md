@@ -1,6 +1,6 @@
 # MPR agent instructions
 
-## Current handoff — 31 December 2026
+## Current handoff — 1 January 2027
 
 Start with [current project status](docs/current_status.md), the
 [experiment register](docs/mpr_experiment_register.md) and the
@@ -27,12 +27,14 @@ observed contrast is one-state AR and intact empirical windows at one
 calibration outing. Carry forward every secondary, control and unavailable
 row without replacing the primary. PR #82 merged and the owner sealed
 all 16 subsets with zero unavailable selector trials. Preserve the
-approved plan and choice seal. The
-[successor observed workflow](docs/a2_successor_observed.md) binds them
-to the published lock. Use the reservation guards, approved custody
-and exclusive capture and scoring claims. Freeze context selection
-and the nominal-anchor definition before capture. Report all 18 rows
-with complete matched support for the primary descriptive comparison.
+approved plan and choice seal. PR #83 merged and the owner completed the
+[successor observed workflow](docs/a2_successor_observed.md) on the five
+locked outings. The private experiment register holds the score digest,
+the prespecified primary contrast and the owner aggregates for each
+roster row and budget. Use these results in the drafts and keep the
+observed recovery comparison separate from simulation on the development
+panel. Mark the scored outings and their linked physical sessions as
+already exposed for subsequent independent study designs.
 
 ## Owner checkout and implementation documentation
 

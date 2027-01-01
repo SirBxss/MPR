@@ -1,6 +1,6 @@
 # Current project status
 
-## Current handoff — 31 December 2026
+## Current handoff — 1 January 2027
 
 PR #77 merged after review and exact-head CI. The owner completed the
 sealed [matched AR qualification](matched_ar_variants.md) and its private
@@ -31,10 +31,11 @@ one calibration outing as the primary descriptive comparison and keeps
 every model and budget in the report. PR #82 merged after corrected-head
 review and CI. The owner approved the plan and sealed all 16 subsets
 with zero unavailable selector trials. Keep the private plan and choice
-digests with the training claim. The
-[successor observed workflow](a2_successor_observed.md) prepares custody,
-captures the locked outings and scores all frozen policies. Focused
-review, passing CI and owner custody approval precede real capture.
+digests with the training claim. PR #83 merged after review and CI.
+The owner verified custody, captured the five locked outings and
+completed the [successor observed comparison](a2_successor_observed.md).
+The private register records the plan, capture and score evidence plus
+the owner aggregates for all roster rows and budgets.
 
 ## Owner checkout
 
@@ -53,7 +54,7 @@ Earlier experiment packages used `git worktree add` for pinned runs and PRs.
 Run `git worktree list` in MPR to see their paths and branches. Keep these
 checkouts available for any receipt or replay that references them.
 
-## Model coverage and next comparison
+## Model coverage and reporting
 
 The owner completed PR #75's held planner comparison using the approved
 plan and shared evaluation claim. It is descriptive for the scored
@@ -65,16 +66,14 @@ The matched-budget selection over one-state AR and intact empirical
 windows remains a development pilot. Preserve the two results as
 separate evidence.
 
-The [experiment register](mpr_experiment_register.md) defines complete
-model coverage for new comparative work, identifies missing evidence
-and separates pending checks from completed claims. The regression now
-exercises selection, sealing and common-bank scoring. Qualification
-archives keep phase-specific failure records when a fit or model file
-was never produced. Use the Stage 1 and Stage 2 task and scorer and
-retain the original lock for replay. Use the separate successor lock to
-anchor the fresh evaluation roles. Review the budget-specific calibration
-protocol and authorization before real fits, and seal the choices before
-the blind capture and evaluation stages.
+Use the completed successor comparison in the thesis and paper drafts.
+The [experiment register](mpr_experiment_register.md) defines the model
+coverage and links the nominal-gate and matched-budget methods. Report
+the prescribed primary contrast, all secondary arms and unavailable
+rows using the independent physical outing as the reporting unit.
+Preserve the Stage 1 and Stage 2 checkpoints and both holdout locks for
+reproducibility. The five scored successor outings and their linked
+sessions now count as prior exposure for any future independent study.
 
 - [Held-out planner comparison](a2_held_planner_comparison.md)
 - [Blind archive handoff](a2_blind_handoff.md)

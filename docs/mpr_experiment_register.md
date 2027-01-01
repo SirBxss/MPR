@@ -18,12 +18,11 @@ The [owner screen](existing_recording_screen.md) verified the additional
 available recordings against the archived readiness and cohort rules. The
 private register holds the count decisions and outstanding session links.
 Track count readiness, physical outing membership and prior exposure.
-Keep both observed outings scored in PR #75
-in the historical record. For a successor budget comparison, use the whole
-implemented roster, include unavailable-arm reasons, and set the reporting
-scope from the number of unexposed eligible physical outings. A retrospective
-whole-outing comparison reports development evidence. Include the reproduced
-matched-model comparison and observed controller ablation in the drafts now.
+Keep the observed controller-design ablation from PR #75 and the
+successor matched-budget comparison from PR #83 in the historical record.
+The reproduced matched-model simulation, the controller-design ablation
+and the observed budget comparison have distinct study questions and
+evaluation populations. Carry those distinctions into the drafts.
 
 ## Required coverage in every new comparison
 
@@ -104,8 +103,8 @@ subject to a supervisor-visible scope decision. See the
 | Split-matched AR variant qualification | PR #77 merged. The owner completed the sealed attempt on the original development folds. Use the private outcome and diagnostics for the matched roster | [Matched AR variant workflow](matched_ar_variants.md) |
 | Matched development planner comparison, PR #78 | Completed. Repeated the Stage 1 rate search and re-scored the sealed Stage 2 choices. Evaluated the roster on a simulated reference bank from the original development donors | [Matched-model protocol](a2_matched_model_roster.md), private companion |
 | Matched roster workflow verification | Synthetic selection-to-evaluation regression and qualification archive tests cover legitimate failed-fit records and missing required artifacts | [Workflow regression and qualification evidence](a2_matched_model_roster.md#workflow-regression-and-qualification-evidence) |
-| Successor calibration-budget study, PR #82 | Merged. Owner sealed all 16 matched calibration subsets with zero unavailable selector trials. Five evaluation outings remain reserved for observed scoring | [Selection protocol and primary comparison](a2_successor_budget_selection.md), private companion |
-| Successor observed budget comparison | Custody and scoring implementation prepared for review. Pinned lock and choice seal, common contexts and clean nominal anchor, descriptive paired results for the full roster | [Observed comparison](a2_successor_observed.md) |
+| Successor calibration-budget study, PR #82 | Completed. Owner sealed all 16 matched calibration subsets with zero unavailable selector trials. PR #83 used these choices for observed scoring | [Selection protocol and primary comparison](a2_successor_budget_selection.md), private companion |
+| Successor observed budget comparison, PR #83 | Completed on five locked physical outings. The descriptive report retains the primary contrast and all roster entries and budgets, including unavailable arms | [Observed comparison](a2_successor_observed.md), private companion |
 
 ## Eligibility for a new independent evaluation
 
@@ -124,6 +123,11 @@ for either recording would cause the current loader to reject the
 locked development cohort. Retain the current registry history for
 these outings pending a reviewed successor protocol. See the
 [development loader](../src/lane_residuals/io/locked_development.py).
+
+The five PR #83 outings were scored and are also consumed. Preserve
+their successor lock, capture and score evidence and exclude their raw
+identities and linked physical sessions from a new independent study.
+Retain the original exposure history when screening another cohort.
 
 The original [generic cohort command](generic_cohort_v01914.md) creates
 one successful lock per project catalogue. The distinct
@@ -149,7 +153,13 @@ arithmetically possible. Predeclare the practical margin, contrast family
 and uncertainty procedure. Check reference quality and usable planner
 support before scoring.
 
-## Next comparison
+## Reporting and any future comparison
+
+Use the sealed successor aggregates in the drafts. Report the
+predeclared primary comparison first, then secondary arms, temporal
+controls and fit availability. Report outing ranges and leave-one-out
+sensitivity as descriptive summaries. Keep the reporting scope to the
+observed residual support and the shared simulated planner task.
 
 1. Use the completed [matched development comparison](a2_matched_model_roster.md)
    and its private receipts to establish the roster baseline. Use the

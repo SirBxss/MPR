@@ -7,6 +7,15 @@ It uses the same fixed loss and nominal gates as calibration. Keep the
 choice seal, training plan, shared training claim and calibration run
 in place.
 
+## Completed owner run — 1 January 2027
+
+PR #83 merged and the owner completed the approved plan, capture and
+scoring sequence for all five locked outings. The owner verified the
+sealed score digest when extracting the aggregates. The private
+experiment register holds every budget and roster row, the result
+digest and the interpretation of the primary contrast. The observed
+outings count as prior exposure in future independent study designs.
+
 ## Metadata plan
 
 The `lane_residuals.cli.a2_successor_observed` workflow binds the
@@ -34,7 +43,7 @@ conditioned covariates, source clocks and reset metadata. The manifest
 seals their exact outputs. Scoring recalculates both from the allowlisted
 archive metadata before decoding any residual array.
 
-## Owner execution
+## Archived owner execution
 
 1. Review the patch and obtain passing CI on the exact head. After
    merge, fast-forward the canonical MPR checkout and run `plan`
