@@ -205,11 +205,19 @@ def native_nominal(contexts: list[pilot.Sequence], speeds: np.ndarray, config, a
     return _nominal_gate(tracking, anchor, ratios, peaks)
 
 
-def observed_outing(y: np.ndarray, speeds: np.ndarray, contexts: list[pilot.Sequence], candidates: dict) -> dict:
+def observed_nominal_anchor(speeds: np.ndarray, contexts: list[pilot.Sequence]) -> float:
+    """Best clean tracking on the original discrete grid for this outing."""
+    require(bool(contexts) and len({seq.outing for seq in contexts}) == 1, "matched_budget_observed_contexts")
+    return min(float(np.mean([rate.nominal_summary(speeds[s.start:s.stop], s.intervals(), a2.config(i))[0][0]
+                              for s in contexts])) for i in range(len(a2.CANDIDATES)))
+
+
+def observed_outing(y: np.ndarray, speeds: np.ndarray, contexts: list[pilot.Sequence], candidates: dict,
+                    *, nominal_anchor: float | None = None) -> dict:
     """Apply each frozen policy to the same observed residuals and nominal checks."""
     require(bool(contexts) and len({seq.outing for seq in contexts}) == 1, "matched_budget_observed_contexts")
-    anchor = min(float(np.mean([rate.nominal_summary(speeds[s.start:s.stop], s.intervals(), a2.config(i))[0][0]
-                                for s in contexts])) for i in range(len(a2.CANDIDATES)))
+    anchor = observed_nominal_anchor(speeds, contexts) if nominal_anchor is None else nominal_anchor
+    require(np.isfinite(anchor) and anchor >= 0., "matched_budget_observed_nominal_anchor")
     scored = {}
     for index, z in candidates.items():
         config = native_config(tuple(z))

@@ -61,7 +61,9 @@ during the separate custody stage.
 
 The owner published this lock on the reviewed main checkout. Use the
 [successor calibration-budget selection](a2_successor_budget_selection.md)
-to prepare and seal the next training-only run.
+and preserve the owner's completed PR #82 training-only seal. Use the
+[successor observed comparison](a2_successor_observed.md) to prepare
+custody from those frozen choices.
 
 Bind the lock to the current budget-study protocol and all model eligibility
 checks. Refit within each declared whole-outing budget and log any

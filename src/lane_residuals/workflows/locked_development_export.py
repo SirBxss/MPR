@@ -21,6 +21,7 @@ import zipfile
 
 from ..domain import artifact_registry as policy
 from ..io import artifact_registry as registry, locked_development as locked
+from ..io.a2_successor_reservation import reserved_raws
 from ..io.numeric_export_inputs import read_json
 from .recording_ingestion import _runtime
 
@@ -148,6 +149,7 @@ def execute(*, project_root, plan_path, expected_plan_sha256, expected_consumer_
         policy.keys(target, {"raw_sha256", "authorization", "expected_authorization_sha256", "numeric_output",
                              "reserved_registry", "complete_registry"})
     raws = [t["raw_sha256"] for t in targets]
+    require(not reserved_raws(project).intersection(raws), "locked_export_successor_holdout_reserved")
     release, release_pin_path = path(plan["frozen_release_directory"]), path(plan["frozen_release_pin"])
     require(not release.is_symlink() and release.is_dir(), "locked_export_release_symlink_or_missing")
     protected = [cohort_dir, original, release, *(c.directory for c in chain)]
@@ -255,6 +257,7 @@ def execute(*, project_root, plan_path, expected_plan_sha256, expected_consumer_
                 raise policy.RegistryError("locked_export_another_writer_or_collection_running") from exc
             fds.append(fd)
         # Repeat under the shared writer lock before an attempt exists.
+        require(not reserved_raws(project).intersection(raws), "locked_export_successor_holdout_reserved")
         context = locked.load_context(**context_args, descendants=chain)
         locked.preflight_targets(context, raws)
         locked.require_project_history(context, project)

@@ -1,6 +1,6 @@
 # Current project status
 
-## Current handoff — 30 December 2026
+## Current handoff — 31 December 2026
 
 PR #77 merged after review and exact-head CI. The owner completed the
 sealed [matched AR qualification](matched_ar_variants.md) and its private
@@ -28,10 +28,13 @@ models. The PR #82 review update handles Flow timeouts within each subset
 and verifies that both archived replay arms are available before drawing
 on calibration labels. It predeclares one-state AR and intact windows at
 one calibration outing as the primary descriptive comparison and keeps
-every model and budget in the report. Corrected-head review and CI, owner
-approval and sealed choices precede observed custody. Continue drafting
-the completed development and observed controller analyses alongside
-this preparation.
+every model and budget in the report. PR #82 merged after corrected-head
+review and CI. The owner approved the plan and sealed all 16 subsets
+with zero unavailable selector trials. Keep the private plan and choice
+digests with the training claim. The
+[successor observed workflow](a2_successor_observed.md) prepares custody,
+captures the locked outings and scores all frozen policies. Focused
+review, passing CI and owner custody approval precede real capture.
 
 ## Owner checkout
 

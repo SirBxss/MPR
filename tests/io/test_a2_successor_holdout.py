@@ -210,10 +210,15 @@ class SuccessorHoldoutTests(unittest.TestCase):
             item = {"folder": folder, "state": "needs_screening", "relative_mcap": f"{folder}/{path.name}",
                     "size_bytes": identity["size_bytes"],
                     "advertised_log_interval_ns": [inventory["log_start_ns_decimal"], inventory["log_end_ns_decimal"]]}
+            science = json.loads(metadata[screen.LINEAGE["readiness.json"]])["recordings"][0]["readiness"]
+            clocks = science["source_clock_order"]["estimate"]
+            duration = int(clocks["maximum_timestamp_ns_decimal"]) - int(clocks["minimum_timestamp_ns_decimal"])
+            support = science["complete_condition_support"]
+            frames, sequences = support["frame_count"], support["sequence_count"]
             attempt = {"status": "screen_complete", "folder": folder, "raw_sha256": identity["raw_sha256"],
                        "path_private": str(path), "artifact_sha256": {name: registry.sha(raw) for name, raw in metadata.items()},
                        "one_recording_count_gates": asdict(evaluate_outing_eligibility(
-                           OutingEligibilityEvidence(1, 125 * SECOND, True, 501, 0, 501, 501, 501)))}
+                           OutingEligibilityEvidence(1, duration, True, 501, 0, frames, sequences, frames)))}
             corpus_rows.append(item)
             rows.append({**item, "screen_status": "screen_complete", "attempt": attempt, "attempt_statuses": ["screen_complete"],
                          "latest_preserved_attempt": prefix + screen.ATTEMPT})
